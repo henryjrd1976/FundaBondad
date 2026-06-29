@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FundaBondad — Mapa Situacional Venezuela 2026</title>
+<style>
+:root {
+  /* FundaBondad Brand Colors */
+  --navy: #1B3566;
+  --blue: #2B6CC4;
+  --teal: #29B6D6;
+  --green: #8DC63F;
+  --orange: #F7941D;
+  --red: #E8322A;
+  --blue-light: #E3EFF9;
+  --yellow: #F7941D;
+  --gray-dark: #2C3E50;
+  --gray: #7F8C8D;
+  --gray-light: #ECF0F1;
+  --white: #FFFFFF;
+  --f1: #E8322A;
+  --f2: #F7941D;
+  --f3: #2B6CC4;
+  --f4: #8DC63F;
+  --shadow: 0 4px 20px rgba(0,0,0,0.1);
+  --radius: 10px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Segoe UI', Arial, sans-serif; color: var(--gray-dark); background: #F8FAFB; line-height: 1.6; }
+
+/* NAV */
+nav { position: fixed; top: 0; left: 0; right: 0; background: var(--navy); z-index: 1000; padding: 0; display: flex; align-items: stretch; height: 58px; box-shadow: 0 2px 12px rgba(0,0,0,0.35); }
+.nav-brand { color: white; font-size: 1.1rem; font-weight: 700; letter-spacing: 1px; }
+.nav-brand span { color: #F39C12; }
+.nav-links { display: flex; gap: 4px; }
+.nav-links a { color: rgba(255,255,255,0.8); text-decoration: none; font-size: 0.78rem; padding: 6px 10px; border-radius: 5px; transition: all 0.2s; }
+.nav-links a:hover { background: rgba(255,255,255,0.15); color: white; }
+.nav-update { color: #F39C12; font-size: 0.72rem; }
+
+/* HERO */
+.hero { background: #FFFFFF; color: #2C3E50; padding: 90px 20px 50px; text-align: center; }
+.hero-badge { display: inline-block; background: var(--red); color: white; padding: 5px 16px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; letter-spacing: 1px; margin-bottom: 16px; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.7} }
+.hero h1 { font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 700; margin-bottom: 10px; }
+.hero h1 span { color: #F39C12; }
+.hero-sub { font-size: 1rem; opacity: 0.8; max-width: 600px; margin: 0 auto 36px; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; max-width: 900px; margin: 0 auto; }
+.stat-card { background: #F8FAFB; backdrop-filter: blur(10px); border: 1px solid #E2E8F0; border-radius: var(--radius); padding: 20px 12px; text-align: center; transition: transform 0.2s; }
+.stat-card:hover { transform: translateY(-3px); }
+.stat-num { font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 800; display: block; }
+.stat-num.red { color: #FF6B6B; }
+.stat-num.orange { color: #FFB347; }
+.stat-num.green { color: #98FB98; }
+.stat-num.blue { color: #87CEEB; }
+.stat-label { font-size: 0.72rem; opacity: 0.8; margin-top: 4px; line-height: 1.3; }
+.hero-source { margin-top: 24px; font-size: 0.72rem; color: #999; }
+
+/* ALERT BAR */
+.alert-bar { background: #FFF3CD; border-left: 5px solid var(--yellow); padding: 12px 24px; display: flex; align-items: center; gap: 12px; font-size: 0.85rem; }
+.alert-bar .icon { font-size: 1.2rem; }
+.alert-bar strong { color: var(--gray-dark); }
+
+/* SECTIONS */
+section { padding: 56px 20px; max-width: 1100px; margin: 0 auto; }
+.section-title { font-size: 1.6rem; font-weight: 700; color: var(--navy); border-left: 4px solid var(--teal); padding-left: 12px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
+.section-subtitle { color: var(--gray); font-size: 0.9rem; margin-bottom: 32px; max-width: 700px; }
+.section-divider { height: 4px; width: 60px; background: linear-gradient(90deg, var(--blue), var(--teal)); border-radius: 2px; margin-bottom: 12px; }
+
+/* BADGES */
+.badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; vertical-align: middle; margin-left: 6px; }
+.badge.verified { background: #D4EDDA; color: #155724; border: 1px solid #C3E6CB; }
+.badge.projected { background: #CCE5FF; color: #004085; border: 1px solid #B8DAFF; }
+.badge.unverified { background: #F8D7DA; color: #721C24; border: 1px solid #F5C6CB; }
+
+/* PHASE TIMELINE */
+/* ── YEAR TIMELINE BAR (interactiva) ── */
+.year-tl-wrap { margin-bottom: 30px; }
+.year-tl { display:flex; border-radius:12px; overflow:hidden; height:54px;
+  box-shadow:0 3px 14px rgba(0,0,0,0.18); cursor:pointer; }
+.yt-seg { display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:2px; font-weight:800; color:white; overflow:hidden; transition:filter 0.18s, flex 0.3s;
+  position:relative; user-select:none; }
+.yt-seg:hover { filter:brightness(1.12); }
+.yt-seg.active { filter:brightness(1.15); outline:3px solid white; outline-offset:-3px; z-index:2; }
+.yt-seg-label { font-size:0.78rem; letter-spacing:0.4px; white-space:nowrap; }
+.yt-seg-dur { font-size:0.62rem; color:rgba(255,255,255,0.68); font-weight:600; white-space:nowrap; }
+.yt-seg.f1 { background:var(--f1); flex:14; }
+.yt-seg.f2 { background:var(--f2); flex:47; }
+.yt-seg.f3 { background:var(--f3); flex:122; }
+.yt-seg.f4 { background:var(--f4); flex:181; }
+
+/* Mes labels bajo la barra */
+.year-tl-months { display:flex; font-size:0.64rem; color:#94a3b8; margin-top:5px; }
+.yt-mo { text-align:center; flex:1; padding-top:3px; border-left:1px solid #E2E8F0; line-height:1; }
+.yt-mo:first-child { border-left:none; }
+
+/* Panel de detalle desplegable */
+.phase-detail { overflow:hidden; max-height:0; transition:max-height 0.38s ease, opacity 0.3s ease;
+  opacity:0; border-radius:14px; margin-top:10px; }
+.phase-detail.open { max-height:500px; opacity:1; }
+.pd-inner { display:flex; align-items:stretch; border-radius:14px; overflow:hidden;
+  box-shadow:0 4px 20px rgba(0,0,0,0.2); }
+.pd-label { display:flex; flex-direction:column; justify-content:center; align-items:flex-start;
+  padding:22px 24px; min-width:180px; gap:5px; flex-shrink:0;
+  border-right:1px solid rgba(255,255,255,0.18); }
+.pd-num { font-size:0.75rem; font-weight:800; letter-spacing:1.5px; text-transform:uppercase;
+  color:rgba(255,255,255,0.65); }
+.pd-name { font-size:1.15rem; font-weight:800; color:white; line-height:1.2; }
+.pd-dates { font-size:0.78rem; color:rgba(255,255,255,0.8); margin-top:2px; }
+.pd-dur { font-size:0.7rem; color:rgba(255,255,255,0.5); font-style:italic; }
+.pd-content { padding:20px 28px; flex:1; display:flex; align-items:center; }
+.pd-content ul { list-style:none; padding:0; margin:0;
+  display:grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap:8px 24px; }
+.pd-content ul li { color:rgba(255,255,255,0.92); font-size:0.93rem; line-height:1.45;
+  display:flex; align-items:baseline; gap:8px; }
+.pd-content ul li::before { content:"▸"; color:rgba(255,255,255,0.5); flex-shrink:0; }
+.pd-inner.f1 { background:var(--f1); }
+.pd-inner.f2 { background:var(--f2); }
+.pd-inner.f3 { background:var(--f3); }
+.pd-inner.f4 { background:var(--f4); }
+
+/* CONTEXT CARDS */
+.context-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-bottom: 32px; }
+.context-card { background: white; border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); border-left: 4px solid var(--blue); }
+.context-card h4 { color: var(--navy); font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; }
+.context-card ul { padding-left: 18px; }
+.context-card ul li { font-size: 0.83rem; color: var(--gray-dark); margin-bottom: 5px; line-height: 1.4; }
+.context-card.red { border-left-color: var(--red); }
+.context-card.green { border-left-color: var(--green); }
+.context-card.orange { border-left-color: var(--orange); }
+
+/* PREEXISTING INFO BOX */
+.info-box { background: #FFF8E1; border: 1px solid #FFD54F; border-radius: var(--radius); padding: 18px 22px; margin: 24px 0; font-size: 0.85rem; }
+.info-box h4 { color: #E65100; font-weight: 700; margin-bottom: 8px; }
+
+/* 12 DIMENSIONS */
+/* filter-bar moved to tri-state section */
+.filter-btn.f1 { background: #FDECEA; color: var(--f1); border: 2px solid var(--f1); }
+.filter-btn.f1.active { background: var(--f1); color: white; }
+.filter-btn.f2 { background: #FEF3E2; color: var(--f2); border: 2px solid var(--f2); }
+.filter-btn.f2.active { background: var(--f2); color: white; }
+.filter-btn.f3 { background: #E3F2FD; color: var(--f3); border: 2px solid var(--f3); }
+.filter-btn.f3.active { background: var(--f3); color: white; }
+.filter-btn.f4 { background: #E8F5E9; color: var(--f4); border: 2px solid var(--f4); }
+.filter-btn.f4.active { background: var(--f4); color: white; }
+
+.dims-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 18px; }
+.dim-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
+.dim-card:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(0,0,0,0.15); }
+.dim-header { padding: 16px 18px; cursor: pointer; display: flex; justify-content: space-between; align-items: flex-start; }
+.dim-header-left { display: flex; align-items: center; gap: 10px; }
+.dim-emoji { font-size: 1.5rem; }
+.dim-title { font-weight: 700; font-size: 0.95rem; color: var(--navy); }
+.dim-toggle { font-size: 1.2rem; color: var(--gray); transition: transform 0.3s; flex-shrink: 0; }
+.dim-card.open .dim-toggle { transform: rotate(180deg); }
+.dim-body { display: none; padding: 0 18px 16px; border-top: 1px solid var(--gray-light); }
+.dim-card.open .dim-body { display: block; }
+.phase-tabs { display: flex; gap: 0; margin: 12px 0 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--gray-light); }
+.phase-tab { flex: 1; padding: 7px 4px; text-align: center; font-size: 0.68rem; font-weight: 700; cursor: pointer; transition: all 0.2s; text-transform: uppercase; letter-spacing: 0.3px; border: none; }
+.phase-tab.f1 { background: #FDECEA; color: var(--f1); }
+.phase-tab.f1.active { background: var(--f1); color: white; }
+.phase-tab.f2 { background: #FEF3E2; color: var(--f2); }
+.phase-tab.f2.active { background: var(--f2); color: white; }
+.phase-tab.f3 { background: #E3F2FD; color: var(--f3); }
+.phase-tab.f3.active { background: var(--f3); color: white; }
+.phase-tab.f4 { background: #E8F5E9; color: var(--f4); }
+.phase-tab.f4.active { background: var(--f4); color: white; }
+.phase-content { padding: 12px 0; }
+.phase-content ul { padding-left: 16px; }
+.phase-content ul li { font-size: 0.82rem; color: var(--gray-dark); margin-bottom: 5px; line-height: 1.4; }
+.dim-nota { font-size: 0.75rem; color: var(--gray); font-style: italic; margin-top: 10px; padding: 8px; background: var(--gray-light); border-radius: 5px; }
+
+/* FUNDABONDAD ACTIONS */
+.actions-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+.action-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.action-header { padding: 14px 18px 10px; }
+.action-header h4 { font-size: 0.95rem; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+.priority-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+.priority-alta { background: #D4EDDA; color: #155724; }
+.priority-media { background: #FFF3CD; color: #856404; }
+.priority-largo { background: #CCE5FF; color: #004085; }
+.action-body { padding: 0 18px 16px; }
+.action-body p { font-size: 0.83rem; color: var(--gray-dark); line-height: 1.5; }
+.action-fase { font-size: 0.75rem; color: var(--gray); margin-top: 8px; }
+.action-divider { height: 4px; }
+.alta { background: var(--green); }
+.media { background: var(--orange); }
+.largo { background: var(--blue); }
+
+/* PRINCIPLES */
+.principles-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin-top: 24px; }
+.principle { background: white; border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); display: flex; gap: 12px; align-items: flex-start; }
+.principle-icon { font-size: 1.5rem; flex-shrink: 0; }
+.principle-text h5 { font-size: 0.88rem; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+.principle-text p { font-size: 0.8rem; color: var(--gray); line-height: 1.4; }
+
+/* GLOBAL LESSONS */
+.lessons-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+.lesson-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.lesson-flag { padding: 16px 18px 12px; font-size: 1.1rem; font-weight: 700; color: white; }
+.lesson-flag.haiti { background: #003087; }
+.lesson-flag.nepal { background: #B41E22; }
+.lesson-flag.turkey { background: #E30A17; }
+.lesson-flag.mexico { background: #006847; }
+.lesson-body { padding: 14px 18px; }
+.lesson-body ul { padding-left: 16px; }
+.lesson-body ul li { font-size: 0.82rem; color: var(--gray-dark); margin-bottom: 6px; line-height: 1.4; }
+.lesson-stats { background: var(--gray-light); padding: 10px 18px; font-size: 0.78rem; color: var(--gray); }
+
+/* SOURCES */
+.sources-section { background: var(--navy); color: white; padding: 56px 20px; }
+.sources-inner { max-width: 1100px; margin: 0 auto; }
+.sources-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 28px; margin-top: 28px; }
+.source-group h4 { color: #F39C12; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.2); }
+.source-group ul { list-style: none; padding: 0; }
+.source-group ul li { font-size: 0.8rem; color: rgba(255,255,255,0.75); margin-bottom: 8px; padding-left: 14px; position: relative; line-height: 1.4; }
+.source-group ul li::before { content: "→"; position: absolute; left: 0; color: #F39C12; }
+.source-group ul li a { color: #87CEEB; text-decoration: none; }
+.source-group ul li a:hover { text-decoration: underline; }
+.methodology-box { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); border-radius: var(--radius); padding: 20px; margin-top: 32px; font-size: 0.82rem; color: rgba(255,255,255,0.8); line-height: 1.6; }
+.methodology-box h4 { color: white; font-weight: 700; margin-bottom: 8px; }
+
+/* FOOTER */
+footer { background: #0D1B2A; color: rgba(255,255,255,0.5); text-align: center; padding: 20px; font-size: 0.78rem; }
+
+
+
+/* ── ACTION MATRIX ── */
+.action-matrix-wrap { overflow-x:auto; border-radius:12px; box-shadow:0 4px 24px rgba(0,0,0,0.1); margin-bottom:16px; }
+.action-matrix { width:100%; border-collapse:collapse; font-size:0.82rem; }
+.action-matrix thead th { background:var(--navy); color:white; padding:11px 14px; text-align:left;
+  font-size:0.75rem; text-transform:uppercase; letter-spacing:0.6px; white-space:nowrap; }
+.action-matrix thead th:nth-child(2) { text-align:center; }
+.action-matrix thead th:nth-child(5) { text-align:center; }
+.am-area-header td { padding:9px 14px; font-weight:700; font-size:0.82rem;
+  border-top:2px solid rgba(0,0,0,0.06); border-bottom:1px solid rgba(0,0,0,0.06); }
+.am-row td { padding:9px 14px; border-bottom:1px solid #EEF2F7; vertical-align:middle; }
+.am-row.odd td { background:#FAFBFE; }
+.am-row.even td { background:white; }
+.am-row:hover td { background:#F0F7FF !important; transition:background 0.15s; }
+.am-row.selected td { background:#F0FFF6 !important; }
+.am-row.selected .am-idea { color:#27AE60; text-decoration:line-through; opacity:0.8; }
+.am-idea { color:#2C3E50; line-height:1.45; font-size:0.83rem; }
+.am-check { text-align:center; width:44px; }
+.am-badge { display:inline-block; padding:2px 9px; border-radius:20px; font-size:0.72rem; font-weight:700; white-space:nowrap; }
+.compl-low  { background:#E8F5E9; color:#2E7D32; }
+.compl-med  { background:#FFF3E0; color:#E65100; }
+.compl-high { background:#FDECEA; color:#C62828; }
+.imp-very-high { background:#1B5E20; color:white; }
+.imp-high   { background:#E8F5E9; color:#1B5E20; }
+.imp-med    { background:#E3F2FD; color:#1565C0; }
+.am-cost-cell { text-align:center; font-weight:700; color:var(--gray); font-size:0.88rem; white-space:nowrap; }
+.am-allies  { color:#546E7A; font-size:0.75rem; line-height:1.4; }
+.area-counter { display:inline-flex; align-items:center; gap:5px;
+  background:rgba(0,0,0,0.08); border-radius:10px;
+  padding:2px 8px; font-size:0.7rem; margin-left:10px; font-weight:700; }
+.ac-pos { color:#27AE60; }
+.ac-neg { color:#888; }
+.ac-tot { color:rgba(0,0,0,0.45); font-weight:600; }
+.area-counter.has-pos .ac-pos { font-weight:800; }
+.area-counter.has-neg .ac-neg { font-weight:800; }
+
+
+/* ── TRI-STATE SELECTORS ── */
+.tri-state { width:20px; height:20px; border:2px solid #C5D3E0; border-radius:5px;
+  display:inline-flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:0.75rem; font-weight:800; transition:all 0.18s;
+  user-select:none; flex-shrink:0; color:transparent; }
+.tri-state[data-state="1"] { background:#27AE60; border-color:#1E8449; color:white; }
+.tri-state[data-state="1"]::after { content:"✓"; }
+.tri-state[data-state="2"] { background:#95A5A6; border-color:#7F8C8D; color:white; }
+.tri-state[data-state="2"]::after { content:"✕"; }
+.am-row.state-positive td { background:#F0FFF6 !important; }
+.am-row.state-negative td { background:#F2F2F2 !important; }
+.am-row.state-negative .am-idea { text-decoration:line-through; color:#aaa; }
+
+/* ── FILTER PILLS ── */
+.filter-bar { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:16px; align-items:center;
+  background:white; border-radius:10px; padding:10px 14px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.08); border:1px solid #E8EFF9; }
+.filter-bar-group { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+.filter-bar-label { font-size:0.68rem; font-weight:700; color:#7F8C8D;
+  text-transform:uppercase; letter-spacing:0.5px; white-space:nowrap; }
+.filter-pill { padding:3px 10px; border-radius:20px; font-size:0.71rem; font-weight:700;
+  cursor:pointer; transition:all 0.18s; border:2px solid transparent;
+  opacity:0.38; filter:saturate(0.4) brightness(0.95); }
+.filter-pill.active { opacity:1; filter:none; border-color:rgba(0,0,0,0.15);
+  box-shadow:0 1px 6px rgba(0,0,0,0.14); }
+.filter-sep { width:1px; background:#E0E7EF; align-self:stretch; margin:0 4px; }
+
+/* ── INTERACTIVE CHECKBOXES ── */
+.cb-list { list-style: none; padding: 0; margin: 10px 0 8px; }
+.cb-list li { margin-bottom: 6px; }
+.cb-list label {
+  display: flex; align-items: flex-start; gap: 10px; cursor: pointer;
+  padding: 7px 10px; border-radius: 7px; transition: background 0.2s;
+  font-size: 0.81rem; color: var(--gray-dark); line-height: 1.4;
+}
+.cb-list label:hover { background: #F0F7FF; }
+.cb-list input[type="checkbox"] { display: none; }
+.cb-box {
+  width: 18px; height: 18px; min-width: 18px; border: 2px solid #C5D3E0;
+  border-radius: 4px; display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; margin-top: 1px; font-size: 0.7rem; color: white;
+}
+.cb-list input[type="checkbox"]:checked ~ .cb-box,
+.cb-list label.checked .cb-box {
+  background: #27AE60; border-color: #27AE60; 
+}
+.cb-list label.checked .cb-box::after { content: "✓"; }
+.cb-list label.checked { background: #F0FFF6; text-decoration: line-through; color: #999; }
+.card-counter {
+  display: inline-block; background: #E8F5E9; color: #2E7D32;
+  border-radius: 10px; padding: 1px 7px; font-size: 0.68rem; font-weight: 700;
+  margin-left: 6px; vertical-align: middle; transition: all 0.2s;
+}
+.card-counter.has-checks { background: #27AE60; color: white; }
+/* Floating selection summary */
+#sel-summary {
+  position: fixed; bottom: 20px; right: 20px; background: var(--navy);
+  color: white; border-radius: 12px; padding: 12px 18px; font-size: 0.82rem;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.25); z-index: 500;
+  display: none; align-items: center; gap: 10px; max-width: 300px;
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+#sel-count { font-size: 1.4rem; font-weight: 800; color: #8DC63F; }
+#sel-clear { background: rgba(255,255,255,0.15); border: none; color: white; 
+  padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.75rem; }
+
+/* PRINT */
+@media print {
+  nav, .filter-bar { display: none; }
+  .dim-body { display: block !important; }
+  body { background: white; }
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+  .nav-links { display: none; }
+  .phase-timeline { grid-template-columns: 1fr 1fr; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* SCROLL progress bar */
+#progress { position: fixed; top: 58px; left: 0; height: 3px; background: linear-gradient(90deg, #29B6D6, #8DC63F); z-index: 999; transition: width 0.1s; }
+
+/* Next steps */
+.steps-list { counter-reset: steps; display: grid; gap: 12px; }
+.step-item { background: white; border-radius: var(--radius); padding: 16px 20px 16px 60px; box-shadow: var(--shadow); position: relative; font-size: 0.88rem; }
+.step-item::before { counter-increment: steps; content: counter(steps); position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; background: var(--navy); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; }
+.step-item strong { display: block; color: var(--navy); margin-bottom: 3px; }
+
+/* Hero earthquake visual */
+.earthquake-info { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin: 24px 0; }
+.quake-box { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); border-radius: 10px; padding: 16px 24px; text-align: center; }
+.quake-box .mag { font-size: 2.2rem; font-weight: 800; color: #FFB347; }
+.quake-box .quake-label { font-size: 0.75rem; opacity: 0.8; }
+.quake-sep { display: flex; align-items: center; color: rgba(255,255,255,0.5); font-size: 1.5rem; }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div id="sel-summary">
+  <div style="display:flex;flex-direction:column;gap:4px;line-height:1.3;">
+    <div style="display:flex;align-items:center;gap:7px;">
+      <span id="sel-count" style="font-size:1.3rem;font-weight:800;color:#8DC63F;">0</span>
+      <span style="font-size:0.76rem;opacity:0.88;">priorizadas ✓</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:7px;">
+      <span id="disc-count" style="font-size:1.3rem;font-weight:800;color:#BDC3C7;">0</span>
+      <span style="font-size:0.76rem;opacity:0.88;">descartadas ✕</span>
+    </div>
+    <div style="font-size:0.67rem;opacity:0.55;margin-top:2px;">Oportunidades de Acción</div>
+  </div>
+  <button id="sel-clear" onclick="clearAllChecks()" style="align-self:flex-start;">Limpiar</button>
+</div>
+
+<nav>
+  <!-- Logo: fondo blanco -->
+  <div style="background:white;padding:0 18px;display:flex;align-items:center;flex-shrink:0;">
+    <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/2wBDAQMDAwQDBAgEBAgQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCACYAZwDASIAAhEBAxEB/8QAHQABAAIDAQEBAQAAAAAAAAAAAAcIBQYJBAMCAf/EAFUQAAEDAwIEAgYECgQIDAcAAAEAAgMEBREGBwgSITETQRQiUWFxgRUykbMjN0JSYnWCobGyM3JzkhYYJDV0osHSCRc0NjhDRVVjZGXDdoOTlKPC0f/EABwBAQABBQEBAAAAAAAAAAAAAAAEAgMFBgcIAf/EAEIRAAEDAwEGAgYGCAQHAAAAAAEAAgMEBREhBhIxQVFhcZETIjKBobEHFBVS0fAWI0JicoLB4TRTovEINTZjo7LS/9oADAMBAAIRAxEAPwDqmiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIvnUVEFJBJVVU8cMMTS+SSRwa1jR1JJPQD3rV9wNytPbe2/0i6SmaslaTTUUR/CSn2n81ue7j8gTgGJqbSm5++krLrqu4OsenHObJBTNaQHtxkOjj/KP/iPPnluQcDC195bTy/VKVhlm47o5Dq93Bo8dTyBWRpbeZmenmcGR9Tz7NHEn4dStq1hxJ6H0899LZI5r7UsOCYHeHTg585SDn3FrXA+1aTJupxD6z5XaQ0c+300hzHLHQ5Dh/az5jd8QApi0jtPoXRQjktFjikq48H0yqAln5vaHEYZ8GBo9y27t1Ki/Zt1rfWrKn0Y+7EAMfzuBcfcApba+30mlPT75+9ISf9LSAPeSquVmg+K68TOqajUdypXO/JZeI4Gj4NhdyhYyfbTivogXw6lv1Rjrhmoebt7nyhW1ZJHIOaN7XD2tOV+ladsnTPO86aUu6+kOVMj2rqYhuthi3enoxhU7qN1OJzbxrX6ioq+WlhOC64W1r4ne4ytaCf762vSXGhbZXx0uudLSUhPeqt7+dvxMT+oHvD3H3KzBAIwR0Uaa+4eds9ewyyT2Vlqr3gkVluaInc3Xq5mOR/XuSOb2EKh9ou9D61BVl+P2ZfWz/Nx+XipsN7sdf+rudEGZ/biO7j+U6H4+C3DSmt9J64ofpHSl+pbjC3HOInYfHnsHsOHMPTs4BZxUN17tDulsFdm6osFxqZKCF58G7UBc3kBOOWVvdmcgEHLDnGXdlM+x/FbbdXSwaW3DdBbrw8tjp64AMp6p3bDx2jeT+yT+b0BuUG0gfP8AUrlH6Gbv7J8D35cuhJVd02Meyl+07PIKin549pv8Te3PmOJAGqsWiItoWjoiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsLrO91+ndMXC9Wu1yXGrpowYqdjS7mcXBuSB15W55jjyaVmkVEjXPYWtOCRoenfXoqmENcC4ZHTqoV222ouF9uB3E3RElZcat/jU9FUN6MH5LpGnt+jHjDRjIzgNmpFjdR3cWGxV135WudSwOfGxxwHyYwxvzcQPmolstkNujEEAyScknVznHiXHmT/YaK9XVz6hxmmOABoOTQOQHIBafuTuezSofabQ1kty5RzveMtp8gEdPynkEEDsAQTno0141PqO9agndUXm4TVj8kjx3c4bn81p9Vg9zQB7lk7vUzVc8lRUTOlkkc575Hd3uJy5x95JJ+a1qu7ldNhtUNvhAxl/M/h2Xnq+7SVd4nd6xbFyaNBjv1Pjw5LEGuq7fOKqhmdTTM6tkh9R7T7nNwR8ipW2u4jLrbqyGya6qHVtA8hja1wLp4PYXHvI0eefX7nLujVENb2PwWIeSHkg4IKwFfG151ChWu81lpkElM8gcxyPiPyei6HQzRVELKinlZLFK0PY9jg5rmkZBBHQgjzX7UN8MusKm/aRqtP1sjpJbJIwROPlTyc3I35OZIB7G8o8lMiwL2ljt0rvturmXKkjq4+Dhnw6j3HRfOop6erp5KWqgjmgmYY5I5GhzHsIwWuB6EEHBBVL+JPhtGjGTa70JTyOspcXVtGMuNESfrN8zF5derfh2uovnUU8FXBJS1UEc0MzDHJHI0Oa9pGC1wPQgjoQViLvaKe8QGGYa8jzB/PEc1tmzm0VXs3WCppjkftN5OHQ9+h5eGQaqcLPEZPWz0u1+u67nldiG0V0zvWcewp5Ce58mE9fyfzVa9c8OI/aKbaLXIms7Hssl1JqrbIC7MJBHPCXe1hIwc55XNOc5VteG/dl26GhmMus4ffLOGU9dk9Zm4/BzftAEH9JpPQELA7PXaaKodZrgf1rc7p+8B8zjUdR4FbftvYKOWlj2ls4/UTe00fsuPbkCcgjgHcNCMS0iItzXMURERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERYDWeutLbf2h171VdY6OnGWxtOXSTOx9VjB1cfh27nA6qB7rxvabpqp8dq0RXVVO04bJPWNhef2WteB/eWWt9iuV1aX0cLngc+XmcBRp6yCmOJXAFWXWp7qRyS6FuDYwSRJTOOPzRURk/uBWjba8VO2e4lyg0/JNNY7vUHkhp64tEc7/JscoOCT5BwaSTgAlS5cqCnu1uqrXVhxgrIXwSBpweVzSDg+RwVHmpai11IZVMLXNIOCFRMGV9M9kTshwIz4jCqZV/VWAru5W46rslfYLnPbbizE0LsOcB6r89Q5vucOo+OD1BA06u7ldDqJWzRiRhyCMrzhPDJTSuhlGHNOCO4WArex+CxD/rlZet7H4LE8jpJeRgySVqNZ7Soap94S4Kg3XUFSM+Cylp2O/rOe/l/lerJqOditBTaG0Yz6RhMdyujhVVLHDDom4xHGfeBlxHk57h5LYNZ7g6f0RTtddJXy1MjeaOlhwZHDtzHJAa3IPUnrg4yRhavca6moY31VU8MjbxcTgDlx+S9A7NUclvtUMEujgCT2ySce7OFsyKvly4orhBU5pNKUngA9Q+qe5x+fIMfYty2+4gdJa3rorLVwvtFzmdywxSyB8Urj2a2TA9Y9gHNGTgDJWs23bjZ+7T/AFakqQXnQAhzcnsXAA+5ZveC+/ELtzHuTthdLXDAH3GgYbhbyB63jRgnkH9dvM34uB8lT7h514/b7ca2V1RP4dBWOFDX56N8GQgcx/qu5X/s4810LXOPdnTDNGbnahsMEPhQU9c99Oz82GT8JGP7j2haz9IbZLbLSXqn9pjsHvzHmA4HsV176OKht0o6vZ6pOWPbvDtwa7Hv3SO4yujiLUNo9SP1btrp2/Svc+aehZHO9xyXSx5jkd83McfmtvXTIJmVETZo/ZcAR4EZC5RPC+nldDJ7TSQfEHBRERXVaRERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERfOpqIKOnlq6qZkUMDHSSSPOGsaBkknyAAX0WB19ba286F1HZ7awuq6601lNA0HBMj4XNaPtIVyJjZJGtccAka9O6pcSGkgZVBd5dy7judrWsvM87/QInuht8GTyxU4Pq9Pzj9Zx8yT5AAR/L9Ur0TRSQyvilaWvacOB7grzy/VK9YUNJDQ0rKenGGNAA/H38VziWR00hkfxK1DVEj4onSRvLXN6gg4IKv5wPb6XHebayootSVTqi/6Tqm22rnd1dUQlvNBK4+bi0OaSepMZcepVAdWf8nk+Csp/wAFpZ7hENz7+8OFDU1Nso4vzXSxtnc/HvDZY/7wXI/pFY1zGuI1BWy2MkEhWo3UrNJVVzgsOoaWaKX0ZszLhAOd8Ae5wa10eMyMyxxIB5u3KMnIim4bT6grhJUaWmor/TDr4lBVxkt9z2Pc1zHfo+sR2ys5u3O6bWt0Y5xPguiiGfJvo8Tsfa932qNLhPI14fkFzejS5ocR8M9lrtHRSx0LJIZMZGSCMj3cCFzraO50k9zmirIN7dOA5p3Xaaa6EO7ZGR1wsoNktxavmfNYTRwM/pJ6qohijYPacv5sfAFZnR0G1u2uorZJX3WHVF6lq4oy+jOaG3guA8XxCPwzm5yMDAxnDXAFRdda2pqBiaTnwenMASPmVhWSPEhk5zzcruuevYrCVTZHOxIfLRYqmulBb5GyUcBLgR6z3b2PAANGehOccl0Fu9xis9qrLtO0ujoqeSoe1vdwY0uIHv6KpOrrtX3q51NwuM3iTzSF0hHbm7YHuAAAHkAArN6rbLetvbg+AOMlRbXTta0ZLjyc/KB78Y+aqvdxiSQZz6xwR5+9eXfpzralstFRgkREOd2LgQP9IOn8S745apcPNa5VSPik8SNxa5vUELY7h5rWa7zXI7Xo8KO/grsbBa7qtebfU9Xc5jLcLfKaGpkc7LpS1rXMefeWObk+bg4qs/F1bxR7vvqQMenW6mqCfaRzR/8AthTPwiWuppdE3W5zAiKsrw2IHzDI25d9rsfslRDxiVUdRuvTQs701np4nfHxJn/weF6M2nnkq9jIZ6j2z6M569/eNV0n6L3O+3WY5sdnyUz8INwkrNp30r35FDdJ4GD2NLI5P4yOU3qv/BiyQbeXd7s8jrw4N+Igiz/EKwC3fZR5kslKXfcaPIYWB2sYI75Vhv8AmOPmcoiItgWvIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKn3Elw83mhvVbr3RVtkrLdWvdU11LAwukpZT1e8NHUxk5dkfV65wMKtU0UoDgY3dMjsuqyr5xOTN0TT0mrLdonTlxZUvEdU+rtVPM9rsn13PfG4nJdGO/tXVtlNua3EVqkiEh9lp3t09gcgg9AdPeVrdytEQ3qlrt0cSMZ8lSmxbU6y3Tuosml7aXDI9JrJj4dNSM83yyHowY+Z7NBOAplpt0LNw+u05oHauQXC06clklvNY+Jodc6uTAne3zb2AAz0axjCchxWsao3m13qe3fQz7hFbLWO1DbYhTQ9iPqswB0JzygZyc5Ub14AjwBgALd3bPvuUpqbs1uACGxg5AyMEudgZOOGAAOOScYxIrRTt9HTE9zw9wGunzVxdW6jtWsK86rs07JaW7wQVjC05wDE2PB6DziPyx0HZaRcu5WA2SqzVbb0sRJJpamqg+Qk5h94s/cu5WiSU4o4TTtOQwuaPAEgfBc02jz9pyuPMg+YB/qtXr+5+KxtPE+eUQxNLnvBDQPM4KyVf3PxX50w1pv8AQPkBMcdTFJIB+YHtLv8AVytMrTuvJWMo4vTzMi+8QPM4U1bl75OotQ09h03ViOisEzGCRjjieaMgFzsHqwFpaG9iOY9eZvLi7vZaLV9sfqzQkTqikPrVdDH681ueepY5oGTH35HgY5RghvKSa+VEskkznyOPMT63xXssuoL3p2tZcbHdKqhqY88ssEro3AHuMgg4PmOx814+uNwF/qJvtgl8Ujt5uNHREaAszpjd0c06O0JIcMr0d6XXVbXcIZfWwzmwcEt6gfMLKaC2d1TuNcom0tI+mtnPie4SsPhMaO/Kfy3fotPcjJaOozu3m6W4evNbWew1j7fXy1NTGyWontdM+VsLesh5vDB6Rtce+endXDADQGtAAHQAeS2TY36ObZcCa36w+SJpxulgZk6HBO+7I1GcY7FVtaHjKxmmdO2zSVhotOWeJzKOhi8OMOOXO65c5x83OcS4n2kqiHERf2ah3k1HUQnMVLUNom9c9YWNjd/rNcVeLcHWFHoHRd41fXcpZbaV0rGO7SS9o2ftPLW/Nc2YZay83AzyF9RVVsxe493SSPOT8yT+9bR9J9U2Gigt0I9p2cDo0YAx3J08F2T6J7aTUT3N+jGN3Qe51PkBr4q8XCbaZbbtBTVMgx9JV1RVN+AIi/8AaUyqEH707cbDW+07Y6iFxFfabdTtmNNTtfG57mBznAlwzlxJ7ea+P+OXs57b3/8AaM/3112xbKXWG2U8UVM9zWsaMhpIOABkEDquTXq+UlXcZ6h0jQXPccEjTJJU6ooLbxk7OucGt+m8k4H+SM/31Ndtr4LrbqW6UvN4FZCyoj5hg8j2hwyPI4Kv1tsrbdu/W4nM3uG8CM444z4qJDVQVOfQvDsccHK9KIigq+iIiIiIiIiIoq1vxKbcbf6nqNJX8XT0+l5OfwadrmHnaHDBLx5EeSlUlFU18noqWMvdjOGgk466K1NPFTt35XBo76KVUXnt9bDc6CmuVNzeDVQsnj5hg8rmgjI9uCvQoquoiKM9yOIPb/au9x6f1SbiKqWnbUt9Hga9vISQOpcOvQqPU1UFFH6WoeGN6k4HmVRJKyFu9IcDupMRYzTWoaDVdhotRWvxPRK+ITReI0Ndyn2gE/xWTV5rmvaHNOQVUCCMhERFUvqIiIiIiIiIiIiIow3F4idvNr7+NN6nNy9MMLZ/8np2vbyu7dS4dfkt/wBP3yi1LZKHUFt8T0W4QMqIfEbyu5HDIyPIqNFW008roIpAXt4gEEjxHJW2zRvcWNcCRxHRZBERSVcRERERFGW5HELt9tZfGaf1SbiKqSnbUj0ena9vISQOpcOvQrfNO3yj1NYbfqK3NkbSXOmjq4BIAHeG9oc0kAkA4I6ZUaOtpppnU8cgL28QCMjxHJW2zRvcWNcCRxHRZFERSVcRERERa7r7Rtv17pWu0zco2ujqoyGEnHK/BAOeuO5GcHGc91sSKuKV8LxJGcOByD0I4FUuaHgtdwK5jaz0jdtDairNNXmJzZ6V5DXkYErMkB4+wg+wgjyWrXD6h+CvzxJbMw7iacde7TFEy92xhkjeRjxWAdWk/AefsB/JwaEXWGanfJT1ML4ponOjkjeMOY4HBaR5EFekNmdo49orf6Q6St0eO/Udj8NRyWi19C6hm3f2TwP56KUeHetMum77byetNcg8D9GSIf7Yyt6uXcqJuHGv5b3qe1Z6yU1PUtHwe5hPyDwpZuXcrSbqMTzN/e+YB/qtA2pj3K1rvvNB+Y/otXr+5+K/Fid4U9TUcxAjo6o5Ht9Hk5f9YNX7r+5+K+dA4w2m8TjHq0gx8fHhGB+y5371zHaSf6rRVE/3WOPk0qJs5F6a6U7f3gfLX+i1KR3NI5x83Er8gFxDWjJPQBFMXDxs+de3s36+0zvoK2PBeCPVqpehEXwxgu/RIH5WR5ItVsnu9Wyjpx6zvIDmT2H9uK7u1pccBSpwv7VyadtTtd3qnLK65xclFG9vWOnOCZPi/Ax+iM/lECel/AABgAADyCiviQ3QuO1u3j7jZYs3K5z+gUsx7U5cxzjL7yA08o7ZIJyBg+kKOlpdnLaIm6MjGSeZ5k+JP4LM26gluFTHRUwy95AHieqgfjO3divN0h2vsdSH0trlE9zkYQQ+pwQ2LI/MBOf0nYPVqwXCft5JrDX0F9q4Cbbp3lrJXEdHT5/As+PMOf4MI81CNptF81lqGntFrp5q+53OoDI2A8zpJHHqST8ySe3UldJNottaDavRNHpelLJakDxq6oaD+HqHAczhn8kABo7dGjzyuf22il2rvTbnUD9VGc47j2W+7if7rue1VRTbDbNssVI7M0oOTzwfbeemfZb2/hVOeMY43orT/wCRpfuwpO284RNvdX6Hsupa28XmKouFI2aVscjOUOJOcZb2UY8Y3XeitH/kaX7sKwO1G/u0On9uNP2a761p6espKJkc0Rp5nFjsnpkMI/evXlwqbrTbM282ovBI13ATpjTOAvKMEdLJcpxVYxyyse3gj21Y4PF+vmWkEfhI/wDdU1Ul70hpqkptOy6ntsL7dDHSiOorYmygMaGjmBIOcAeS1WDiO2Vqp46eDXdM+SVwa1opp+pP/wAtU14gpJG77X1jZHBvpzegccfWWtW613ba6s+qXaV7dxjntL2k82g4B3eORr2WRqKuktMPpaRrTkgHB7E910SBBAcDkHqCFinas0qyqNC/U1qbUh/hGE1sYeH5xy8uc5z0wvdbv830v9iz+ULnZqKST/GFrWeI7l/wmcMZOP6ZYXZzZ4X8zgybno2F3DOccuIwptyuBoAwhud4444XQeu1Rpm2VLqO5aitlJUNALop6uON4BGRlriCvhqHWukdJ07KrUmpLfbo5RzR+PO1pkHta3u75BUd4t5pYd8bo6N7xyxUjsAkdfAjW/af4YNX7w2SPX+u9cSUNddoWzUdL6MZRHDj8GDlzeVvLy4AB9Uj4LL/AKI0VLRU1xr6vcjlGcbpLs6YAAJzzyTjGBocqJ9rzyzSU8EW85p66Y6nh7h+CtFprXOjtYte7S+pbfczEMyMp5w57B7S36wHXuQsvWVtHb6aStr6uGmp4W80kszwxjB7S49AFzYsdRqXZvdiOniqjHX2S5+jTeE8hkoa/lcPe1wyPgSpf40dybpV6qg26oKmWGgt0MdRVRscR4072hzc+0Bjm495PtUmo2Bd9qQUdJNvRTN3w/HBo46c+IxwznlxVuO/j6rJNKzDmHGOpPy4HPgrP23d3bG8XEWm266s89W53KyMVLRzu7YaT0cfgSqU8Vf497v8KT7pi3Lb7g3umqdFUmqrhq/6Kr7hCKmkpm0xeGscMsL38wIyMHoDgEfBQtuINUwa3ntespTLdrW6K3zylxcZBCAxrsnv6rR19gC2nYy0WyhvMjrbVel3WOa4EEEajUHg4ZGDjhpxBWLvNXUz0bRUxbuSCDnPI6HofzyXSPSckcOjrNLK9rGMtlO5znHAaBE3JJ8gsJX70bUW2pNJV6/szZW/WDKkSAfEtyFWzim3HvVv0zpHby01klPS1Nlpq2u8IkGbLeVjCfYOQnHnzD2BerbDg7smrNDW/U2ptSV0NbdYBUxR07G8kTHdWZz1dkYPl3WjUuzdDDbWXS7zmNshIa1rd4nHM+Xy11ws3Jcp31DqWkjDi0aknAVq7HqTT+pqX03T17oblAMZkpZ2yhpPYHlPQ+4qlHHB+NKh/VMf871qunbhqTYjet1pt90fKLfcfQqgNJDKqDnwQ5vvA+XQ9wFtXHAM7pUA/wDSY/53rnX0x7PixWlpik9JFLuOa7GDgnmPL+yg1VwNfQyB7d1zXAEceasztlq/S+kNmtKVuqL/AENshfQNDHVMzWF5B6hoPV3cdluemddaN1k17tLamt1zMQzIynna57BnGS36wGT3IVR9t+HLVO+OlaHV2sdYy2ygbTto7TTMhM3LBH6ucFwDQXBx75J5j0zkxTd7frDh43WNHT3Ix11nnZJHPEfUnicA4ZHmHNPVp9pBWku2qrrXTwTz0uKYho3sje4ccDhkZIB49RlSzcpqZjHvj/VnAznXxwula026bx7WWWrdQ3LXtlinb9ZgqmvLfjy5x81AXFPvtXN0dp7T+lql9GdUW2O6Vckb/XbTyD1Yg4e0h3N7cDyJB1faXhA/w+0VS6v1Lqme3yXNpkpYY6fxC2PJAe4lw6kgnHsx16rLVu0dVJXm3WmESvaAXEuw0Zxgd+I5+7jiTLXyOnMFKzeIGSc4CuRZr9ZNRUgr7Dd6O40x6eLSztlaD7CWk4PuX4uGpNO2iYU11v1uopi3nEdRVMjcW+3DiDhUAst41pwy7wSWiatfLHR1DYquFjj4VZTOwQcH2tII6ZBI8wtl4z7hHV7kWm4W+oLoKmzQTRPaSA5rnOLT9hUM7a7lvmqXwYlhcGvYXcCTjOcHTQ8uXvVo3fEDpCz1mnBGf6q6l51hpXTttjvF81FbqGilbzRTzVLGslGM+oc+t0I7ZXk01uLoXWErqfTGq7bcZmZJhhnBkwO55D62PfhVT2/4dtX76aWt+sNaa0ltlC2kjorRSsiM/JTwtEbfVLmhoy09O5OT55ML6isGp9ktz3WeK4llxs1XG+GohcWh4OHMd8CCDj3q1XbYV1A2OtlpMUzyMEuG9qM5wOGmSAePUZVM11mhDZXRYjPPOvkumk00NPE+oqJWRRRtL3ve4BrWgZJJPQADzWow7x7Vz3L6Ii1/ZHVXMWBvpbeUuHkHZ5T9qrjxebvXOqsWnNIWqpdSx3i3Q3a4NifjmEgyyMnvgdTjPXLT5Bazs/wj1242jIdZ3fVRtAr+Z1FFHT+K5zWkt53Hmby9QcDqfP2Zm1u01W65utlrgErmDLiXbo5aDlzGvXlor01wlNQaemZvEcdcLw8apB3eYQcg2yD/AGq4e0HTa3S2f+6qf+QLnxvFadYaZ1YNH60qxV1dhp20UFTzF3i02S6I5PlyuAA8hgeSnTfLce8aZ2L0Fo+xVklNJe7WySrfGSHGFjGgMyPJxJz/AFR71rNnvLKK43K5TsLd0DLTxznG7046Z96x1LViGeoqHjGMad84x5qyV03j2sstSaO469ssczfrMbVNeW/Hlzj5rNaf1fpbVkBqNM6ht9zY0czvRahshaP0gDkfNVF2T4S7RuFoam1nqzUNdA+5GQ00FMG5Yxri3mc52ckua7pjsB169Iz1Lb9RcOW8clvsN9kkktc0csUzfVE0L2hwa9vbq12COo7rNybWXKhhir66lDYJCNQ7LgDqCRjXTw74KmOudRCxs00YDHdDqMro1LLFBE+eeRkccbS973kBrWgZJJPYBagzeTauS5fRDNf2M1XMWcvpbeXm9nPnl/eq/cZO69xjs9i0VZamSkjvFIy5VwZJgujd/RxnHkCHEjz9U+QWlbNcJdduVo+PWd31S60R1pd6DHHTeK57WktL3HmbgcwIHc9D7szK7aWr+03Wu1wCVzBlxLsAcDgeY16nGNFdmuEv1g09MzeI464Xy43XNfunRua4EG0QkEdiOZ6t5s3+KXRn6hofuGLn5vPZdYaU1MzRWsqwVlRYKYUlLUhxd4tMSZI8E+QD+g8u3kugezf4pdGfqGh+4YsRsrUGq2grZXNLSQMg8QQQCPcefPiotseZK6ZxGM8ui3FERdKWwIiIiIiIiIqb8XmyH0XJJuTpijaKWX/OMETccmB/SADp0HfH5I7DlJNyF5bpbaK8W+otdxgbNTVMZjkY4Agg/Hz8x71mLHeZrHWNqoeHBw6t5j8OhwotZSsrIjG73HoVy82EuDaTdOekcelZaqgY/OMbmSdP7pU8XLoSFq24XC5udtPujb9f7a6fk1JY6erdJJRUxxOymeC2WMA9COR55ckHIA9bHMd21PaK+0Vb6atpponANf8AhInMJa4ZBwQO/wBmQRk4W8Vlypa+d8lO8EOAPfocjkRouS7Z26eERVDm6DLSeXHI88nHgtKr+5+K88rvB0nXvLeslVTxg/olsxI+1jfsXqq4pJn8kbS5xIC2eq2b3MukdBpug0lXsz/lM800fhRAva0gF7sN9VoHTPMHPkbjoM8n2+fILTPFA0ufIN0BoJPrHB4cgM5PBRNiKOSouQnaPVYCSe5BAHjr8FpW3OgrtuJqil09bIyGvPPUTcuWwQgjmkd7hkdPMlo8wr66Y03adIWKj07ZIDFR0UfIwE5c49y5x83Ekkn2lattBtRbdrdPmjY9lTdKzlfXVQHRzh2jZnryNycZ6kknAyGjfVqux2zIsFLvzD9c/wBrsOTR4c+p6gBdrjZuDXii13Xmg9N7kacm0vqildNSSuEjXRu5ZIZBnlex3k4ZPkQQSCCCQtiRbfJG2VpY8ZB0IPAqRDNJTyNlicWuacgjQgjgQVGO1fDzoDaWunu9jZV1tymYYxV1z2vfEw92xhrWhuemTjPTGcEhSciK3T00NJGIoGhrRyCv1tdU3GY1FW8veeZOSqC8YxxvTWn2UNL92FuWhuDWg1jpC06odr2emdcqZs5h+jw/kJ8s+IM9vYtN4x/x0V3+g0v3YVwdj/xS6W/V7P4ldnul6rrNsxbn0MhYXAg4AOdO4K0Wlo4Ky51DZ25A8evZQrbeB2gt1wpq9u4k7zTyNk5fo0DOPL+kUG8Qf4+L7/pzP5l0VXOriF9Tfe/F3TFcwn7cq3sHea+9XiR9dIXlsTgNB95nQBfb7RQUVI0QNxlwzx6Hquhtu/zfTf2LP5QudWov+kPW/wDxM775dE7Y9r7bSPY4Oa6CMgjsRyhc57xVU9bv9VVdJK2WGXUrnMe3s4eP0I9yxn0cg71af+0VJ2i4Q/xLZOLf8elz/sqT7iNXh0GANDadAGALTSAf/RaqPcW/49Ln/ZUn3EavDoT/AJj6e/VVJ9y1U7X/APIbV/AfkxVWj/H1XiPmVQPe3pvzfcD/ALXd96V/OIqd9XvjqQyOOW1rYsn2NAaP3AL+72/j5vv63d96V6+KG2SWjfC+PecMqHw1THe0Pja4n5EkfJdJsrmiotwPE0px/wCJa3VgmOox/m//AGr86VgZS6Xs9NGMMhoKeNvTyEbQFRTixp4oN97oYmgeIyje7Ax6xhZn/wDvzV4Nv7tT3zQtgu1NM2RlTbad/M059bwwHD4hwIPvCorxQ3emvG+l6kpH8zKWSCkcf042Na8fJwcFzf6NI5G314I4MdnzH9Vse0jmmhbjmRjyKtbqy5bOaW0NYdS7nWi01UrrZTQ04no2T1EwEbTysBGcDPUkgDIyeoUUXTjNqJI4rFtdt2AyJogpvHy4BoGGhsUeA3A7DJCifiSu1bcddW611E73U9uslthgZno1r6aN5x7+Z7lc7ZrQOlNG6Fsb7FaKWOpqbfBPPViNpmmfJG1ziX4zjJ6DsAqJbfbbDaaauuDHTyTZLWFxaxo0PLU8Rpz7YX1k9TX1ckFO4RtZoTjJP5wVQS8VGqKzc51ZrSKWK9T3FstZHJHyOZI52SC3A5cZ7Y6KUeN4c26lvb7bVEP9d607daspa/iAvNRRytliN7c0PaQQSJMHBHcdFuPG8cbp0B/9Kj/netQ/4gJTNs7RSFobljTgaAZLdAOQHALDRt3KepaDnDxr11Oqtts1TRUm1GkooQOR1oppegx1ewOP73FVF43KVkG69LO0AGe0wvd7yHvb/BoVr9iLxT3zaHS1ZTyteGW+Omdgjo6L1CD7D6qqJxmXaC57xSUdPI2R1voYKV4ac4cQX4+P4TC5RtnJGdm2EcDuY8s/LK2C7Ob9ngj93CjXXVwmuMmnWzvL201qgpowT2Y1x6Lo/tvAym280xBGwNayz0YwP7Fi587waTrNJu0fNVs9W46eo60Y7Au5sj9yv/tTcKe6bZ6WraV4dG60UrCc5w5sbWuHyc0j5KLsSx0VzrI5faxH8j+IVu0AtqJWu46Km3GnTtp94WzMGDNbqeQkeZGW/wAGha9xDVTq2PQFW760mjqEH9nmb/sWb4x62K471S0cDw59LR01O7HXDi0O/wD3WO4m7fJaK/RNpmiMclHpKhikYe7X4cXD5ElatewXTXRzfZ32A+O8fwKxlbq6pI4Zb81c7YoBu0Wlg0AD0BvQf1iqc8WwH/H5cMD/AKuh+5jVx9i/xR6X/wBAb/MVTni3/H5cP7Oh+5jW17bf9NQ/yf8AqVlLv/gGe75LB8RD3y61tkb3EhlgtTGj2D0OI/xJV6tmaeOm2o0nHF9V1pppO2Or2Bx/eSqQ8StqqaDU+nrhI0+HcdN2yaM+Xq07Yz+9hV0thbxBe9n9LVkErXhlAyndgg4dGSwg+w+qq9l/U2hr2P8AaOCPDP8AcJbtK6YHj+f7Kq/HBQxU+6VvqWYDqq0QyP8AiJJGZ+xg+xT/AEVTtTZNmdKak3Pt9omhprTDHA6spWzSOPJnkjBBJJ93T24VdONO9Q3PdxlBDK1/0ZboaZ4BzhxLpMf/AJFiuIu71slt29sRmf6HS6XpJ2R8x5fEeCXOx7xyj9lYeS6stNyulWxodjdAB4ZyBr4HJ93JRXVIpaiplAzw81Kly4zbTa4I9PbUbcj0eBxjphMOSMAknAhixjJJPRyrpuddtb37XE963BpZaa71oimfDJF4ZZGWjwxynqBycuPdhXi4bNv9J6c2xsF5t1opHXKvpvSaiuMYdM5ziegeeoAGBgYHT2qqPFdXUldvteXUcwlEQpoXkdg9kLGuHyII+IKt7WU1wdZo6y4VG9vFuGNAa0ZBPi4geWq+XKOc0rZZ35yRgAYA0+K+fFJNJNuLSQucS2Gy29jB7Aadh/iVdXY2CKn2h0nHCMMdbIpB0x9b1j0+JVN+LG0VFDrWyXN7T4dxsFFIw+WWx8h/kVveHq70962b0xVU8rX+FR+jvAcCWujcW4PsOAD8CFndnPU2lr2P9o6jwyPxCmUGlwnB4qsnHRR08O41pqowBLUWdhk6dyJZQD9gA+Stfs3+KXRn6hofuGKonG7e4LjulTWyFzSbZa4oZMHqHuc+Tr8nhW72b/FLoz9Q0P3DFcsTmu2oryzhgeemfjlVURBuM+Oy3FERdBWcRERERERERERERYrUGltP6pp201+tcVW2PPhudlr484zyvaQ5ucDOCM4WVRfQS05CofGyVpY8ZB5HULVbFtdoPTda25WnT0TapnVks8slQ6M+1hlc7lPvGCtqRF9c5zzlxyVTDBFTN3IWho6AAD4IiIqVdREREREREVOuJzZnczW26VXfNL6Vqa+hkpKeNs0bm4LmsAI6nyKsxtNaLjYduNP2e70rqaspKNsc0TsZY7J6HC21FnK/aCpuNBBbpWtDIfZIByfHUjyAUGC3x09Q+oaTl/Hp7tEVSOKzYTVl61U7cLRtrlucdbGxlbTUzC6aKRjQ0PDR1c0taOo885x0zbdFasd6qbBWCspcZAIIPAg8j+eKqrqKOvhMMvDtyKo/oum4stV26DQdJPerbaOQUz6mthMLYYcY5fFI5iA3pygk46AeSx8PDbubYNzIHW3TFbV2igujPDrSWgSxNePwv1ugdjmx5ZV8EWw/p3WRPkNLBFG14ILWtwDn9okEEu6Z0GTpqsf9gwuDfSyOcWnQk9OXPRU34kNmNzNZbt1+oNNaUqq63yx0wZPGW4cWwsa7ufIgj5K2OkKOpt+k7LQVkRiqKa3U0MrD3a9sTQ4fIgrLosDcb7U3Okp6KZrQ2EENwDk5xxyT05AKfTUEdLNJMwnLzk59/DTuqQ7rbG7q37d+76itOj6uot89yM0c7XNw5niE57+xTBxO7B3Dc2hpNUaUjY6+22HwZKZxDfSoc5AB7c7ST37g+4Az8iyB2wuPpKWVm6007d1uAdRgAh2Sc5A5YUcWen3ZWOyRIcnsck6ad+6oNo08VGlKV2h9L2zUdHTvcWtidRu5Yc9y17h+DHXOQQPNfPVfDFu3Q3qAUWnqq7OdDDNV1bJGua+ocOaTBJ64J5fi0nzV/UWWH0h1sNQailp4mF2d7DT65PNxBBOOWvEnOVF/R6F8fo5ZHOA4a8PDTCqPxD8PGr9QU9n1ppW2yVtXHa6WkudBH60zZI42sD2AfW6ANIGT6ue3bWNEXXi2qbTBt/YqS8UVHG0UzJ6mibEaeP2eM9vM3A7esCMYCu+igU22VRFQMoKiCOVrPYL25Lfjg4/3yr0tmjfOZ45HMLuODjKoZuRwtbl6Ru9LU6Yoam/wyRRSPqqRpe9lSGjxMt+sBz5IOMYx55A+m4+0fEHuF9A3q/aYr6+4tt3g1Mh8Nrm4lfyhwyPW5cE+fXqr3otf2wuc229qZaroBhpB32gB+nLJyMHmA3XA6KkWGnaX7jnAO5Z0+X51VIqjR/ErshbYKbQhub7Pc6WKplp6aL0n0OofG3xWOGDyODunN2OB16dMVtdw4blbk6xbqLcKhuFDbnVAqa+qrw5k9SSckMDurifzuw8/Yb5Iudu2Jo5JmGSV7omHIjLssHYDHDsPPCumzxFwLnOLRwbnT/ZRDxBbF027Gkqaks3gUd3szT9HktDWOZgAwk+Q6DHkCPIEkVu09ceK3aGhfo6z2S8MpI3u8Jn0c2pjaSTnw3ljgQT1w0481e9FPuWzUNdVfXoZXxS4wSw4yO/55DoFeqLeyaT0zHFruGRzVM9neGrXmr9at1/u9T1FPTtqfS5YawkVFZLnOHNPVrc9846dvaMpxYbQbj693BpLtpLS9TcaSO3MhdLG5oAeHOJHUj2hW4RWf0PoPs91v3nYeQ5zsjecRzJII+HxJKo+yoPQGDJ1OSeZK1DaSz3Kwbbafs13pXU1ZSUYjmid3Y7J6H7VWPiQ2W3N1lvFW6i03pOqrbdIykDZ2FvKeSJgd3OehB+xXLRTrrYKa70LbfM5wY3GoIzoMcwR8FfqaKOqhELycDHDsoD3l2Er9ztsNOQ2+OOn1NYLfBFHHK4NEo8JofCXdgQ4dCTjv7civOjafik238bSulbNqOjineSYPQnSRh5GC9nM0gdAPWHsHsXQJFCuWytPXVYropXxSYwSw4JHDXvjT5hWai2Mml9M1xa7qCqCa54Zt55J6K6SWisvl2ucBrLnO2Zr+Sd8j/wZcT1cGhpJHm7zwpI3o4edYat290ffLJb3SXyx2eG311vJHiOY0ZHL7XAlwI7nphWzRWWbE21jJo8uIlAByRpjXIOM5zqc5yc8lSLRTgPbr62Phz8VRPb658Wen7Yzb7S1ovVNSsc5kQqbeAKYOPX8JI31Bkk9wASSvxudwp7m2ZtuvdpjqNSVdZF4t0fBl8jKsucT0+s5uOX1gO+fdm96Ky7Yilmpvq1VNI8DAbl3sAfdGMdjkHTQYVBs8b4/RyPc7pk8PBVOl2O3M3Z2VpYdbRyU2rbFVSNtIrGtjdLReFGBC/oCDzNdyl3vz0ORFmjqTih2ykn0zpWy6io2VDyXQCidLFznoXty0gdvrD2LoIivVOx1PNKyojnkZK1oaXh3rOAGMuOOONM+YVUlqY9zZGvcHAYyDqfFUD1xw0b01LqK7z2esvd4ukL6y5zCZrzHK57sRuJPVwaATj8/3K6u19srrLtvpez3OnfBWUNopKaoieMFkjImtc0/AgrZ0U+07NUlmqH1NOXEvAByQeGNeGck6kknUlX6W3xUkjpIycnqiIi2BTkRERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERF//9k=" alt="FundaBondad" style="height:36px;width:auto;display:block;">
+  </div>
+  <!-- Divisor vertical -->
+  <div style="width:1px;background:rgba(255,255,255,0.22);align-self:stretch;"></div>
+  <!-- Sección navy: título + links + fecha -->
+  <div style="display:flex;align-items:center;justify-content:space-between;flex:1;padding:0 16px;gap:12px;">
+    <span style="font-size:0.88rem;color:white;font-weight:700;white-space:nowrap;letter-spacing:0.3px;text-shadow:0 1px 4px rgba(0,0,0,0.25);">Mapa Situacional Venezuela 2026</span>
+    <div class="nav-links">
+      <a href="#contexto">Contexto</a>
+      <a href="#fases">Fases</a>
+      <a href="#dimensiones">12 Dimensiones</a>
+      <a href="#acciones">Acciones</a>
+      <a href="#lecciones">Lecciones</a>
+      <a href="#fuentes">Fuentes</a>
+    </div>
+    <div class="nav-update">📅 Actualizado: 29 Jun 2026</div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+
+  <!-- Tagline -->
+  <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(141,198,63,0.12);border:1px solid #8DC63F;border-radius:20px;padding:6px 18px;margin-bottom:20px;">
+    <span style="font-size:0.85rem;color:#8DC63F;font-weight:700;letter-spacing:1px;">⚑ JUNTOS RECONSTRUIMOS VENEZUELA</span>
+  </div>
+
+  <h1 style="font-size:clamp(2rem,4.5vw,3.2rem);font-weight:800;line-height:1.15;margin-bottom:14px;color:#1B3566;">
+    De la Crisis a la <span style="color:#29B6D6;">Reconstrucción</span>
+  </h1>
+  <p style="font-size:1.05rem;color:#4A5568;max-width:620px;margin:0 auto 32px;line-height:1.65;">
+    Queremos aportar nuestro grano de arena en este momento crítico, poniendo al servicio de Venezuela el conocimiento, la experiencia y las capacidades de nuestra comunidad para construir, en conjunto, alternativas de solución que generen un impacto real y duradero.
+  </p>
+
+  <!-- Action Pillars -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;max-width:780px;margin:0 auto 36px;">
+    <div style="background:rgba(41,182,214,0.15);border:1px solid rgba(41,182,214,0.4);border-radius:12px;padding:20px 14px;text-align:center;">
+      <div style="font-size:2rem;margin-bottom:8px;">🏗️</div>
+      <div style="font-size:0.95rem;font-weight:700;color:#29B6D6;margin-bottom:4px;">Reconstrucción</div>
+      <div style="font-size:0.76rem;opacity:0.75;line-height:1.4;">Vivienda, infraestructura y comunidades</div>
+    </div>
+    <div style="background:rgba(141,198,63,0.15);border:1px solid rgba(141,198,63,0.4);border-radius:12px;padding:20px 14px;text-align:center;">
+      <div style="font-size:2rem;margin-bottom:8px;">💊</div>
+      <div style="font-size:0.95rem;font-weight:700;color:#8DC63F;margin-bottom:4px;">Salud y Bienestar</div>
+      <div style="font-size:0.76rem;opacity:0.75;line-height:1.4;">Atención médica, psicosocial y WASH</div>
+    </div>
+    <div style="background:rgba(247,148,29,0.15);border:1px solid rgba(247,148,29,0.4);border-radius:12px;padding:20px 14px;text-align:center;">
+      <div style="font-size:2rem;margin-bottom:8px;">🍽️</div>
+      <div style="font-size:0.95rem;font-weight:700;color:#F7941D;margin-bottom:4px;">Alimentación</div>
+      <div style="font-size:0.76rem;opacity:0.75;line-height:1.4;">Seguridad alimentaria y nutrición</div>
+    </div>
+    <div style="background:rgba(43,108,196,0.15);border:1px solid rgba(43,108,196,0.4);border-radius:12px;padding:20px 14px;text-align:center;">
+      <div style="font-size:2rem;margin-bottom:8px;">📚</div>
+      <div style="font-size:0.95rem;font-weight:700;color:#87CEEB;margin-bottom:4px;">Educación</div>
+      <div style="font-size:0.76rem;opacity:0.75;line-height:1.4;">Niños, jóvenes y futuro del país</div>
+    </div>
+  </div>
+
+  <!-- Context stats — framed positively -->
+  <p style="font-size:0.78rem;color:#999;margin-bottom:14px;text-transform:uppercase;letter-spacing:1px;">Contexto de la emergencia que enfrentamos · Datos verificados al 29 jun 2026</p>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span class="stat-num" style="color:#FF6B6B;">1,450+</span>
+      <div class="stat-label">Venezolanos fallecidos<br>(UN News, 28 jun 2026)</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num" style="color:#FFB347;">12,721+</span>
+      <div class="stat-label">Personas sin hogar<br>(OCHA Sitrep No.4, 27 jun)</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num" style="color:#98FB98;">8M+</span>
+      <div class="stat-label">Venezolanos en el exterior<br>dispuestos a ayudar</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num" style="color:#87CEEB;">$170M+</span>
+      <div class="stat-label">Ayuda internacional comprometida<br>(State Dept / OCHA / EU ECHO)</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num" style="color:#8DC63F;">12</span>
+      <div class="stat-label">Dimensiones de acción<br>en este mapa estratégico</div>
+    </div>
+  </div>
+  <p class="hero-source">Fuentes verificadas: OCHA Sitrep No.4 · UNICEF · PAHO · UN News · State Dept · EU ECHO · CNN · Al Jazeera — Actualizado: 29 jun 2026</p>
+</div>
+
+<!-- ALERT BAR -->
+<div class="alert-bar">
+  <span class="icon">⚠️</span>
+  <span><strong>Documento vivo:</strong> Esta información se actualiza con nueva evidencia. Los datos marcados <span class="badge verified">VERIFICADO</span> provienen de fuentes primarias. Los marcados <span class="badge projected">PROYECCIÓN</span> se basan en patrones documentados de desastres comparables. Los marcados <span class="badge unverified">A CONFIRMAR</span> necesitan validación adicional.</span>
+</div>
+
+<!-- CONTEXTO -->
+<section id="contexto">
+  <div class="section-divider"></div>
+  <h2 class="section-title">🌍 Contexto del Desastre</h2>
+  <p class="section-subtitle">Hechos verificados con fuentes primarias al 29 de junio de 2026</p>
+
+  <div class="context-grid">
+    <div class="context-card red">
+      <h4>⚡ Los Eventos Sísmicos <span class="badge verified">verificado · USGS</span></h4>
+      <ul>
+        <li><strong>24 jun 2026, 18:04 VET:</strong> Terremoto Mw 7.2 — precursor</li>
+        <li><strong>24 jun 2026, 18:04 VET:</strong> Terremoto Mw 7.5 — sismo principal, 39 segundos después</li>
+        <li>Epicentro: norte-centro de Venezuela, estado Yaracuy (PAHO/OCHA)</li>
+        <li>Profundidad: 10-22 km — superficiales = mayor destrucción en superficie</li>
+        <li>3.9 millones de personas expuestas a sacudida severa (PAHO)</li>
+        <li>Más fuertes en Venezuela en más de un siglo (UN News, 28 jun)</li>
+      </ul>
+    </div>
+    <div class="context-card red">
+      <h4>📍 Zonas Más Afectadas <span class="badge verified">verificado · CNN/Al Jazeera</span></h4>
+      <ul>
+        <li><strong>La Guaira (ex-Vargas):</strong> Zona cero · 100+ edificios colapsados en Caraballeda · Declarada zona de desastre</li>
+        <li><strong>Caracas:</strong> Colapso masivo de edificios; 2 hospitales derrumbados</li>
+        <li><strong>Yaracuy:</strong> Epicentro; deslizamientos y ruptura del suelo</li>
+        <li>Miranda, Carabobo, costa norte (Maiquetía, Catia la Mar)</li>
+      </ul>
+    </div>
+    <div class="context-card orange">
+      <h4>💔 Cifras Humanas (29 jun) <span class="badge verified">verificado · UN News / OCHA Sitrep 4</span></h4>
+      <ul>
+        <li>Fallecidos confirmados: <strong>más de 1,450</strong> (UN News, 28 jun)</li>
+        <li>Heridos: <strong>3,150+</strong> (OCHA Sitrep No.4, 27 jun)</li>
+        <li>Personas sin hogar: <strong>12,721+</strong> (OCHA Sitrep No.4)</li>
+        <li>Personas afectadas: hasta <strong>6.76 millones</strong> (ONU via El Tiempo)</li>
+        <li>En necesidad de ayuda inmediata: <strong>1.8 millones</strong> (UNICEF, 27 jun)</li>
+        <li>Niños que necesitan asistencia: <strong>680,000</strong> (UNICEF press release, 27 jun)</li>
+      </ul>
+    </div>
+    <div class="context-card">
+      <h4>🏗️ Infraestructura <span class="badge verified">verificado · OCHA Sitrep 4 / PAHO / UNICEF</span></h4>
+      <ul>
+        <li><strong>250+ edificios</strong> afectados (OCHA Sitrep No.4, 27 jun)</li>
+        <li><strong>8 instalaciones de salud</strong> afectadas; atención caótica con colapso de servicios forenses (PAHO)</li>
+        <li><strong>91 hospitales</strong> en zonas de intensidad VI+; 20 en intensidad VII+ (PAHO)</li>
+        <li><strong>432 escuelas</strong> dañadas solo en el Distrito Capital — más de 1/3 del total (UNICEF)</li>
+        <li>Aeropuerto Maiquetía: cerrado por daños estructurales (OCHA)</li>
+        <li>Cortes de electricidad, gas y telecomunicaciones en La Guaira y Caracas</li>
+      </ul>
+    </div>
+    <div class="context-card green">
+      <h4>🌐 Respuesta Internacional <span class="badge verified">verificado · State Dept / EU ECHO / UN News</span></h4>
+      <ul>
+        <li><strong>EE.UU.:</strong> $150M — $100M al fondo ONU + $50M a organizaciones humanitarias; equipo DART desplegado (State Dept / NPR, 26 jun)</li>
+        <li><strong>Unión Europea:</strong> €5M de emergencia; 520+ rescatistas de 8 países vía mecanismo de protección civil (EU ECHO, 26 jun)</li>
+        <li><strong>ONU/CERF:</strong> $15M activados de inmediato (UN News, 25 jun)</li>
+        <li><strong>2,245 especialistas</strong> de 27 países desplegados; 44 equipos USAR y 140 perros de búsqueda (UN News, 28 jun)</li>
+        <li>Colombia, Brasil, México, República Dominicana, Ecuador, Chile entre los países con equipos en terreno (Al Jazeera, 26 jun)</li>
+        <li>Daño económico estimado: <strong>$4.7–8.7 mil millones</strong> (4-8% del PIB venezolano) (ONU)</li>
+      </ul>
+    </div>
+    <div class="context-card orange">
+      <h4>⚠️ Crisis Preexistente <span class="badge verified">verificado · OCHA 2026 / UNICEF</span></h4>
+      <ul>
+        <li><strong>7.9 millones</strong> en necesidad humanitaria antes del terremoto</li>
+        <li>40% de la población con inseguridad alimentaria moderada-severa</li>
+        <li>70% sin acceso a servicios de salud</li>
+        <li>62% afectados por restricciones al agua potable</li>
+        <li>56% en pobreza extrema</li>
+        <li>Respuesta humanitaria 2026 financiada solo al 17%</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <h4>⚡ Factor Diferenciador: Desastre Sobre Desastre</h4>
+    El terremoto golpeó a Venezuela en el peor momento posible. Con 7.9 millones ya en crisis, hospitales al 30% de capacidad, infraestructura eléctrica e hídrica deteriorada, y sanciones internacionales que complican la canalización de fondos, este no es un desastre "sobre cero" — es un terremoto sobre una emergencia humanitaria crónica. Esto multiplica el impacto y extiende los tiempos de recuperación a 5-10 años mínimo para normalización parcial. <strong>Fuente: OCHA Global Humanitarian Overview 2026, UNICEF HAC Venezuela 2026.</strong>
+  </div>
+</section>
+
+<!-- FASES -->
+<section id="fases">
+  <div class="section-divider"></div>
+  <h2 class="section-title">📅 Línea de Tiempo: 4 Fases Críticas</h2>
+  <p class="section-subtitle">Prospección basada en patrones documentados de desastres comparables (Haití 2010, Nepal 2015, Turquía 2023, México 1985/2017) aplicados al contexto venezolano. <strong>Haz clic en cualquier fase para ver el detalle.</strong></p>
+
+  <div class="year-tl-wrap">
+    <!-- Barra interactiva proporcional al tiempo real -->
+    <div class="year-tl">
+      <div class="yt-seg f1" onclick="showPhase('f1',this)" title="Fase 1 · 14 días">
+        <span class="yt-seg-label">🚨 F1</span>
+        <span class="yt-seg-dur">2 sem</span>
+      </div>
+      <div class="yt-seg f2" onclick="showPhase('f2',this)" title="Fase 2 · 47 días">
+        <span class="yt-seg-label">⚡ Fase 2</span>
+        <span class="yt-seg-dur">~7 sem</span>
+      </div>
+      <div class="yt-seg f3" onclick="showPhase('f3',this)" title="Fase 3 · 122 días">
+        <span class="yt-seg-label">🔧 Fase 3 · Mediano Plazo</span>
+        <span class="yt-seg-dur">~17 semanas</span>
+      </div>
+      <div class="yt-seg f4" onclick="showPhase('f4',this)" title="Fase 4 · 181 días">
+        <span class="yt-seg-label">🏗️ Fase 4 · Largo Plazo</span>
+        <span class="yt-seg-dur">~26 semanas</span>
+      </div>
+    </div>
+    <!-- Meses -->
+    <div class="year-tl-months">
+      <div class="yt-mo">Jun</div><div class="yt-mo">Jul</div><div class="yt-mo">Ago</div>
+      <div class="yt-mo">Sep</div><div class="yt-mo">Oct</div><div class="yt-mo">Nov</div>
+      <div class="yt-mo">Dic</div><div class="yt-mo">Ene</div><div class="yt-mo">Feb</div>
+      <div class="yt-mo">Mar</div><div class="yt-mo">Abr</div><div class="yt-mo">May</div>
+      <div class="yt-mo">Jun '27</div>
+    </div>
+
+    <!-- Panel de detalle (se muestra al hacer clic) -->
+    <div class="phase-detail" id="phase-detail">
+      <!-- F1 -->
+      <div class="pd-inner f1" id="pd-f1" style="display:none">
+        <div class="pd-label">
+          <span class="pd-num">Fase 1</span>
+          <span class="pd-name">🚨 Inmediata</span>
+          <span class="pd-dates">24 jun – 8 jul 2026</span>
+          <span class="pd-dur">14 días · 2 semanas</span>
+        </div>
+        <div class="pd-content">
+          <ul>
+            <li>Búsqueda y rescate — ventana crítica de 72 horas</li>
+            <li>Primeros auxilios y triaje médico en campo</li>
+            <li>Gestión de cadáveres y control de brotes inmediatos</li>
+            <li>Habilitación de albergues de emergencia</li>
+            <li>Llegada y coordinación de ayuda humanitaria internacional</li>
+          </ul>
+        </div>
+      </div>
+      <!-- F2 -->
+      <div class="pd-inner f2" id="pd-f2" style="display:none">
+        <div class="pd-label">
+          <span class="pd-num">Fase 2</span>
+          <span class="pd-name">⚡ Corto Plazo</span>
+          <span class="pd-dates">9 jul – 24 ago 2026</span>
+          <span class="pd-dur">47 días · ~7 semanas</span>
+        </div>
+        <div class="pd-content">
+          <ul>
+            <li>Estabilización de albergues temporales con servicios básicos</li>
+            <li>Control activo de brotes de enfermedades (cólera, gastroenteritis)</li>
+            <li>Distribución alimentaria sistemática y focalizada</li>
+            <li>Evaluaciones de daño estructural en edificios e infraestructura</li>
+            <li>Atención prioritaria a grupos vulnerables: niños, adultos mayores, embarazadas</li>
+            <li>Activación de mecanismos de financiamiento internacional</li>
+          </ul>
+        </div>
+      </div>
+      <!-- F3 -->
+      <div class="pd-inner f3" id="pd-f3" style="display:none">
+        <div class="pd-label">
+          <span class="pd-num">Fase 3</span>
+          <span class="pd-name">🔧 Mediano Plazo</span>
+          <span class="pd-dates">25 ago – 24 dic 2026</span>
+          <span class="pd-dur">122 días · ~17 semanas</span>
+        </div>
+        <div class="pd-content">
+          <ul>
+            <li>Crisis de salud mental generalizada — estrés post-traumático</li>
+            <li>Educación interrumpida: escuelas dañadas o convertidas en albergues</li>
+            <li>Tensión social creciente por lentitud de la reconstrucción</li>
+            <li>Inicio de reconstrucción parcial y priorización de casos críticos</li>
+            <li>Fatiga del donante internacional y reducción del flujo de ayuda</li>
+            <li>Coordinación con Estado para planes de vivienda de transición</li>
+            <li>Reactivación económica local limitada y precaria</li>
+          </ul>
+        </div>
+      </div>
+      <!-- F4 -->
+      <div class="pd-inner f4" id="pd-f4" style="display:none">
+        <div class="pd-label">
+          <span class="pd-num">Fase 4</span>
+          <span class="pd-name">🏗️ Largo Plazo</span>
+          <span class="pd-dates">25 dic 2026 – 24 jun 2027</span>
+          <span class="pd-dur">181 días · ~26 semanas</span>
+        </div>
+        <div class="pd-content">
+          <ul>
+            <li>Recuperación económica lenta y desigual entre zonas afectadas</li>
+            <li>Reconstrucción de viviendas y centros educativos</li>
+            <li>Emigración acelerada de población afectada por el desastre</li>
+            <li>Trauma crónico y síndromes post-desastre de largo aliento</li>
+            <li>Sostenibilidad comprometida de organizaciones locales sin donantes</li>
+            <li>Evaluación de programas de respuesta y lecciones aprendidas</li>
+            <li>Riesgo de invisibilización mediática y política de la crisis</li>
+          </ul>
+        </div>
+      </div>
+    </div><!-- /phase-detail -->
+  </div><!-- /year-tl-wrap -->
+</section>
+<!-- 12 DIMENSIONES -->
+<section id="dimensiones">
+  <div class="section-divider"></div>
+  <h2 class="section-title">🗺️ Las 12 Dimensiones Críticas</h2>
+  <p class="section-subtitle">Haz clic en cada dimensión para ver el detalle por fase temporal. <span class="badge projected">PROYECCIÓN</span> = basado en casos comparados documentados.</p>
+
+  <div class="filter-bar">
+    <span style="font-size:0.82rem;color:var(--gray);font-weight:600;">Filtrar por fase:</span>
+    <button class="filter-btn all active" onclick="filterDims('all',this)">Todas las fases</button>
+    <button class="filter-btn f1" onclick="filterDims('f1',this)">Fase 1 · Inmediata</button>
+    <button class="filter-btn f2" onclick="filterDims('f2',this)">Fase 2 · Corto Plazo</button>
+    <button class="filter-btn f3" onclick="filterDims('f3',this)">Fase 3 · Mediano</button>
+    <button class="filter-btn f4" onclick="filterDims('f4',this)">Fase 4 · Largo</button>
+  </div>
+
+  <div class="dims-grid" id="dimsGrid">
+
+    <!-- 1. CADAVERES -->
+    <div class="dim-card" data-phases="f1 f2 f3 f4">
+      <div class="dim-header" onclick="toggleDim(this)">
+        <div class="dim-header-left"><span class="dim-emoji">⚰️</span><span class="dim-title">Gestión de Cadáveres</span></div>
+        <span class="dim-toggle">▼</span>
+      </div>
+      <div class="dim-body">
+        <div class="phase-tabs">
+          <button class="phase-tab f1 active" onclick="showTab(this,'cad','f1')">F1</button>
+          <button class="phase-tab f2" onclick="showTab(this,'cad','f2')">F2</button>
+          <button class="phase-tab f3" onclick="showTab(this,'cad','f3')">F3</button>
+          <button class="phase-tab f4" onclick="showTab(this,'cad','f4')">F4</button>
+        </div>
+        <div class="phase-content" id="cad-f1">
+          <ul>
+            <li>Saturación de morgues (ya con carencia previa en Venezuela)</li>
+            <li>Riesgo de entierros masivos sin identificación de víctimas</li>
+            <li>Equipos forenses internacionales llegan con retraso</li>
+            <li>Familias buscando cuerpos bajo escombros — trauma agudo</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="cad-f2" style="display:none">
+          <ul>
+            <li>Identificación de cuerpos (ADN, fichas dentales) — proceso largo</li>
+            <li>Presión psicosocial acumulada en familias sin respuesta</li>
+            <li>PAHO y Medicina Forense coordinan protocolos de gestión masiva</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="cad-f3" style="display:none">
+          <ul>
+            <li>Comisiones de identificación tardía para casos no resueltos</li>
+            <li>Duelo inconcluso en familias: impacto en salud mental</li>
+            <li>Posibles exhumaciones para corrección de identificaciones</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="cad-f4" style="display:none">
+          <ul>
+            <li>Cierre psicológico para familias — proceso de hasta 2 años</li>
+            <li>Monumentos y actos de memoria comunitaria</li>
+            <li>Lecciones aprendidas en protocolos forenses de emergencia</li>
+          </ul>
+        </div>
+        <div class="dim-nota">📚 Proyección basada en: OPS/PAHO "Manejo de Cadáveres en Situaciones de Desastre", experiencia Haití 2010, Nepal 2015 <span class="badge projected">proyección</span></div>
+      </div>
+    </div>
+
+    <!-- 2. BUSQUEDA -->
+    <div class="dim-card" data-phases="f1 f2">
+      <div class="dim-header" onclick="toggleDim(this)">
+        <div class="dim-header-left"><span class="dim-emoji">🚨</span><span class="dim-title">Búsqueda y Rescate</span></div>
+        <span class="dim-toggle">▼</span>
+      </div>
+      <div class="dim-body">
+        <div class="phase-tabs">
+          <button class="phase-tab f1 active" onclick="showTab(this,'bus','f1')">F1</button>
+          <button class="phase-tab f2" onclick="showTab(this,'bus','f2')">F2</button>
+          <button class="phase-tab f3" onclick="showTab(this,'bus','f3')">F3</button>
+          <button class="phase-tab f4" onclick="showTab(this,'bus','f4')">F4</button>
+        </div>
+        <div class="phase-content" id="bus-f1">
+          <ul>
+            <li><strong>Ventana crítica: 72 horas</strong> — probabilidad de supervivencia cae drásticamente</li>
+            <li>+50,000 no localizados (discrepancia fuentes: ONU confirma cifra alta, gobierno disputa) <span class="badge verified">verificado · UN News 28 jun</span></li>
+            <li>2,245 especialistas de 27 países desplegados; 44 equipos USAR y 140 perros de búsqueda <span class="badge verified">verificado · UN News 28 jun</span></li>
+            <li>Países con equipos en terreno: EE.UU., Colombia, Brasil, México, Rep. Dominicana, El Salvador (300+)</li>
+            <li>Aeropuerto Maiquetía dañado — cuello de botella logístico</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="bus-f2" style="display:none">
+          <ul>
+            <li>Transición de rescate activo a recuperación de cuerpos (semana 2+)</li>
+            <li>Maquinaria pesada para remoción de escombros a escala masiva</li>
+            <li>Cierre progresivo de operaciones formales de rescate</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="bus-f3" style="display:none">
+          <ul>
+            <li>Remoción y gestión de escombros: proceso de meses</li>
+            <li>Evaluación técnica estructural de edificios con daño parcial</li>
+            <li>Demoliciones controladas de estructuras en riesgo</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="bus-f4" style="display:none">
+          <ul>
+            <li>Disposición final de escombros (desafío logístico y ambiental)</li>
+            <li>Reciclaje de materiales para reconstrucción (baja capacidad en VZ)</li>
+          </ul>
+        </div>
+        <div class="dim-nota">📰 Datos fase 1: CNN, Univision, Al Jazeera (verificados). Fases 2-4: patrones UNDAC/INSARAG <span class="badge projected">proyección</span></div>
+      </div>
+    </div>
+
+    <!-- 3. SALUD -->
+    <div class="dim-card" data-phases="f1 f2 f3 f4">
+      <div class="dim-header" onclick="toggleDim(this)">
+        <div class="dim-header-left"><span class="dim-emoji">🏥</span><span class="dim-title">Salud y Emergencias Médicas</span></div>
+        <span class="dim-toggle">▼</span>
+      </div>
+      <div class="dim-body">
+        <div class="phase-tabs">
+          <button class="phase-tab f1 active" onclick="showTab(this,'sal','f1')">F1</button>
+          <button class="phase-tab f2" onclick="showTab(this,'sal','f2')">F2</button>
+          <button class="phase-tab f3" onclick="showTab(this,'sal','f3')">F3</button>
+          <button class="phase-tab f4" onclick="showTab(this,'sal','f4')">F4</button>
+        </div>
+        <div class="phase-content" id="sal-f1">
+          <ul>
+            <li>2 hospitales colapsados; 13 hospitales afectados <span class="badge verified">verificado · CNN</span></li>
+            <li>70% de venezolanos ya sin acceso a salud antes del sismo <span class="badge verified">verificado · OCHA 2026</span></li>
+            <li>3,150+ heridos confirmados (UN News, 28 jun) <span class="badge verified">verificado · UN News</span></li>
+            <li>Brasil desplegó hospital de campaña <span class="badge verified">verificado · Al Jazeera</span></li>
+            
+          </ul>
+        </div>
+        <div class="phase-content" id="sal-f2" style="display:none">
+          <ul>
+            <li>Brotes de enfermedades: cólera, leptospirosis, tétanos — riesgo alto en albergues <span class="badge projected">proyección · PAHO/OPS</span></li>
+            <li>Infecciones respiratorias agudas por hacinamiento</li>
+            <li>Trauma diferido: casos que no recibieron atención inicial</li>
+            <li>Crisis de salud mental aguda: duelo, TEPT, ansiedad</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="sal-f3" style="display:none">
+          <ul>
+            <li>Sistema de salud venezolano preexistentemente en colapso — riesgo de no recuperarse</li>
+            <li>Escasez crónica de medicamentos agravada por desastre</li>
+            <li>Epidemias secundarias si falla el saneamiento</li>
+            <li>Salud mental: necesidades masivas sin capacidad de respuesta local</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="sal-f4" style="display:none">
+          <ul>
+            <li>TEPT crónico: requiere años de atención especializada</li>
+            <li>Déficit estructural de médicos (muchos emigraron antes del sismo)</li>
+            <li>Mortalidad evitable por falta de atención médica continuada</li>
+          </ul>
+        </div>
+        <div class="dim-nota">📚 Datos VZ 2026: CNN, Al Jazeera, OCHA (verificados). Proyecciones epidémicas: guías PAHO post-desastre, experiencia Haití 2010 <span class="badge projected">proyección</span></div>
+      </div>
+    </div>
+
+    <!-- 4. WASH -->
+    <div class="dim-card" data-phases="f1 f2 f3 f4">
+      <div class="dim-header" onclick="toggleDim(this)">
+        <div class="dim-header-left"><span class="dim-emoji">💧</span><span class="dim-title">Agua, Saneamiento e Higiene (WASH)</span></div>
+        <span class="dim-toggle">▼</span>
+      </div>
+      <div class="dim-body">
+        <div class="phase-tabs">
+          <button class="phase-tab f1 active" onclick="showTab(this,'was','f1')">F1</button>
+          <button class="phase-tab f2" onclick="showTab(this,'was','f2')">F2</button>
+          <button class="phase-tab f3" onclick="showTab(this,'was','f3')">F3</button>
+          <button class="phase-tab f4" onclick="showTab(this,'was','f4')">F4</button>
+        </div>
+        <div class="phase-content" id="was-f1">
+          <ul>
+            <li>62% de venezolanos ya sin acceso fiable al agua antes del sismo <span class="badge verified">verificado · OCHA/WASH Cluster 2026</span></li>
+            <li>Tuberías rotas; contaminación de fuentes de agua subterránea</li>
+            <li>Brasil: envió 100 purificadores solares de agua <span class="badge verified">verificado · Al Jazeera</span></li>
+            <li>IOM prioriza WASH en su respuesta de emergencia</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="was-f2" style="display:none">
+          <ul>
+            <li>Reparaciones de emergencia en la red hídrica (proceso de semanas)</li>
+            <li>Riesgo de diarrea y sarna en albergues sin agua ni saneamiento</li>
+            <li>Distribución de agua embotellada y camiones cisterna</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="was-f3" style="display:none">
+          <ul>
+            <li>Rehabilitación parcial de redes de distribución (meses)</li>
+            <li>Dependencia prolongada de ayuda externa para agua potable</li>
+            <li>Saneamiento insuficiente = epidemias latentes (cólera)</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="was-f4" style="display:none">
+          <ul>
+            <li>Reconstrucción de infraestructura hídrica: años</li>
+            <li>Venezuela ya arrastraba un déficit histórico — riesgo de retroceso</li>
+            <li>Oportunidad de sistemas descentralizados sostenibles</li>
+          </ul>
+        </div>
+        <div class="dim-nota">📚 Datos VZ: OCHA/WASH Cluster 2025-2026 (verificado). Proyecciones: estándares Sphere 2018 <span class="badge projected">proyección</span></div>
+      </div>
+    </div>
+
+    <!-- 5. ALIMENTOS -->
+    <div class="dim-card" data-phases="f1 f2 f3 f4">
+      <div class="dim-header" onclick="toggleDim(this)">
+        <div class="dim-header-left"><span class="dim-emoji">🍽️</span><span class="dim-title">Seguridad Alimentaria</span></div>
+        <span class="dim-toggle">▼</span>
+      </div>
+      <div class="dim-body">
+        <div class="phase-tabs">
+          <button class="phase-tab f1 active" onclick="showTab(this,'ali','f1')">F1</button>
+          <button class="phase-tab f2" onclick="showTab(this,'ali','f2')">F2</button>
+          <button class="phase-tab f3" onclick="showTab(this,'ali','f3')">F3</button>
+          <button class="phase-tab f4" onclick="showTab(this,'ali','f4')">F4</button>
+        </div>
+        <div class="phase-content" id="ali-f1">
+          <ul>
+            <li>40% de venezolanos con inseguridad alimentaria moderada-severa pre-sismo <span class="badge verified">verificado · UNICEF/OCHA 2026</span></li>
+            <li>Gobierno distribuyó 2,600 toneladas de alimentos en La Guaira <span class="badge verified">verificado · Al Jazeera</span></li>
+            <li>WFP activado; acceso logístico limitado por aeropuerto dañado</li>
+            <li>Mercados locales destruidos o cerrados en zonas afectadas</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="ali-f2" style="display:none">
+          <ul>
+            <li>Agotamiento de reservas domésticas de las familias afectadas</li>
+            <li>Inflación de precios por escasez y especulación</li>
+            <li>Riesgo de desnutrición aguda en niños menores de 5 años</li>
+            <li>Programas de alimentación escolar interrumpidos</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="ali-f3" style="display:none">
+          <ul>
+            <li>Dependencia sostenida de distribución de alimentos externos</li>
+            <li>Cadena agrícola afectada (rutas bloqueadas, mercados destruidos)</li>
+            <li>Pérdida de ingresos = menor poder adquisitivo familiar</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="ali-f4" style="display:none">
+          <ul>
+            <li>Recuperación lenta de producción y distribución local</li>
+            <li>Riesgo de desnutrición crónica en zonas más afectadas</li>
+            <li>Inflación estructural derivada del desastre</li>
+          </ul>
+        </div>
+        <div class="dim-nota">📚 Datos VZ: UNICEF/OCHA/WFP (verificados). Proyecciones: IPC/CH Venezuela 2025, experiencia regional <span class="badge projected">proyección</span></div>
+      </div>
+    </div>
+
+    <!-- 6. VIVIENDA -->
+    <div class="dim-card" data-phases="f1 f2 f3 f4">
+      <div class="dim-header" onclick="toggleDim(this)">
+        <div class="dim-header-left"><span class="dim-emoji">🏠</span><span class="dim-title">Vivienda y Albergue</span></div>
+        <span class="dim-toggle">▼</span>
+      </div>
+      <div class="dim-body">
+        <div class="phase-tabs">
+          <button class="phase-tab f1 active" onclick="showTab(this,'viv','f1')">F1</button>
+          <button class="phase-tab f2" onclick="showTab(this,'viv','f2')">F2</button>
+          <button class="phase-tab f3" onclick="showTab(this,'viv','f3')">F3</button>
+          <button class="phase-tab f4" onclick="showTab(this,'viv','f4')">F4</button>
+        </div>
+        <div class="phase-content" id="viv-f1">
+          <ul>
+            <li>12,721+ personas han perdido sus hogares (OCHA Sitrep No.4, 27 jun) <span class="badge verified">verificado · OCHA</span></li>
+            <li>250+ edificios afectados confirmados (OCHA Sitrep No.4) <span class="badge verified">verificado · OCHA</span></li>
+            <li>Parques (Ali Primera, Caracas), estadios y escuelas como albergues <span class="badge verified">verificado</span></li>
+            <li>Familias en la calle por miedo a réplicas en estructuras dañadas</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="viv-f2" style="display:none">
+          <ul>
+            <li>Formalización de albergues temporales con estándares mínimos</li>
+            <li>Evaluación técnica masiva de edificios (semáforo rojo/amarillo/verde)</li>
+            <li>Inicio de soluciones de alojamiento prefabricadas</li>
+            <li>Decisiones de demolición urgente de edificios en riesgo</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="viv-f3" style="display:none">
+          <ul>
+            <li>Hacinamiento en albergues = tensión social y riesgo de VBG</li>
+            <li>Arrendatarios sin opciones de retorno</li>
+            <li>Litigios por propiedad de tierras y edificios dañados</li>
+            <li>Desplazamiento permanente de comunidades más pobres</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="viv-f4" style="display:none">
+          <ul>
+            <li>Reconstrucción: proceso de 2-5 años mínimo <span class="badge projected">proyección · Nepal 2015, Turquía 2023</span></li>
+            <li>En Turquía: 400,000+ aún en albergues temporales a finales de 2025 (Red Cross UK) <span class="badge verified">verificado</span></li>
+            <li>Oportunidad de reconstruir con normas sísmicas obligatorias</li>
+          </ul>
+        </div>
+        <div class="dim-nota">📚 Datos VZ: CNN, Al Jazeera (verificados). Proyecciones: IFRC Shelter Standards, Turquía 2023 (Red Cross) <span class="badge projected">proyección</span></div>
+      </div>
+    </div>
+
+    <!-- 7. INFRAESTRUCTURA -->
+    <div class="dim-card" data-phases="f1 f2 f3 f4">
+      <div class="dim-header" onclick="toggleDim(this)">
+        <div class="dim-header-left"><span class="dim-emoji">⚡</span><span class="dim-title">Infraestructura</span></div>
+        <span class="dim-toggle">▼</span>
+      </div>
+      <div class="dim-body">
+        <div class="phase-tabs">
+          <button class="phase-tab f1 active" onclick="showTab(this,'inf','f1')">F1</button>
+          <button class="phase-tab f2" onclick="showTab(this,'inf','f2')">F2</button>
+          <button class="phase-tab f3" onclick="showTab(this,'inf','f3')">F3</button>
+          <button class="phase-tab f4" onclick="showTab(this,'inf','f4')">F4</button>
+        </div>
+        <div class="phase-content" id="inf-f1">
+          <ul>
+            <li>Cortes eléctricos masivos en zonas afectadas <span class="badge verified">verificado · CNN</span></li>
+            <li>Telecomunicaciones colapsadas — coordinación imposible inicialmente</li>
+            <li>Aeropuerto Maiquetía dañado: cuello de botella para ayuda humanitaria <span class="badge verified">verificado · Al Jazeera</span></li>
+            <li>Múltiples vías bloqueadas por deslizamientos</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="inf-f2" style="display:none">
+          <ul>
+            <li>Restauración prioritaria: energía para hospitales y albergues</li>
+            <li>Conectividad de emergencia: Starlink y satélites humanitarios</li>
+            <li>Apertura de vías críticas para acceso humanitario</li>
+            <li>Inspección de puentes y estructuras viales</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="inf-f3" style="display:none">
+          <ul>
+            <li>Red eléctrica: Venezuela ya era extremadamente precaria — riesgo de no recuperar nivel pre-sismo</li>
+            <li>Reparaciones fragmentadas sin plan integrado nacional</li>
+            <li>Brecha digital: conectividad urbana vs. rural ampliada</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="inf-f4" style="display:none">
+          <ul>
+            <li>Reconstrucción de infraestructura: 3-7 años <span class="badge projected">proyección</span></li>
+            <li>Dependencia estructural de energía importada</li>
+            <li>Oportunidad: energías renovables descentralizadas</li>
+          </ul>
+        </div>
+        <div class="dim-nota">📚 Datos VZ: CNN, Al Jazeera (verificados). Proyecciones: UNDP Infrastructure Recovery Framework <span class="badge projected">proyección</span></div>
+      </div>
+    </div>
+
+    <!-- 8. TEJIDO SOCIAL -->
+    <div class="dim-card" data-phases="f1 f2 f3 f4">
+      <div class="dim-header" onclick="toggleDim(this)">
+        <div class="dim-header-left"><span class="dim-emoji">🤝</span><span class="dim-title">Tejido Social y Seguridad</span></div>
+        <span class="dim-toggle">▼</span>
+      </div>
+      <div class="dim-body">
+        <div class="phase-tabs">
+          <button class="phase-tab f1 active" onclick="showTab(this,'tej','f1')">F1</button>
+          <button class="phase-tab f2" onclick="showTab(this,'tej','f2')">F2</button>
+          <button class="phase-tab f3" onclick="showTab(this,'tej','f3')">F3</button>
+          <button class="phase-tab f4" onclick="showTab(this,'tej','f4')">F4</button>
+        </div>
+        <div class="phase-content" id="tej-f1">
+          <ul>
+            <li>Saqueos en zonas sin vigilancia — patrón documentado en todos los desastres mayores</li>
+            <li>Separación de familias en el caos post-terremoto</li>
+            <li>Mujeres y niños: riesgo de violencia en albergues mixtos sin supervisión</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="tej-f2" style="display:none">
+          <ul>
+            <li>Violencia basada en género en albergues: <strong>40% de aumento documentado</strong> post-terremoto de Haití 2010 (UN Women) <span class="badge verified">verificado · UN Women/World Bank</span></li>
+            <li>Tráfico de personas aprovechando el desplazamiento y el caos</li>
+            <li>Tensiones comunitarias por recursos escasos</li>
+            <li>Adultos mayores solos y personas con discapacidad: invisibles en albergues</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="tej-f3" style="display:none">
+          <ul>
+            <li>Erosión del capital social comunitario</li>
+            <li>Redes de apoyo familiar rotas (diáspora aumenta)</li>
+            <li>Conductas adictivas y violencia intrafamiliar como respuesta al trauma</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="tej-f4" style="display:none">
+          <ul>
+            <li>Trauma transgeneracional en niños: efectos en desarrollo y conducta</li>
+            <li>Emigración acelerada: familias divididas entre Venezuela y exterior</li>
+            <li>Reconstrucción del tejido comunitario: proceso de años</li>
+          </ul>
+        </div>
+        <div class="dim-nota">📚 Datos GBV: UN Women, World Bank LAC Blog (verificados para Haití 2010). Proyecciones para VZ 2026 <span class="badge projected">proyección</span></div>
+      </div>
+    </div>
+
+    <!-- 9. EDUCACION -->
+    <div class="dim-card" data-phases="f1 f2 f3 f4">
+      <div class="dim-header" onclick="toggleDim(this)">
+        <div class="dim-header-left"><span class="dim-emoji">📚</span><span class="dim-title">Educación</span></div>
+        <span class="dim-toggle">▼</span>
+      </div>
+      <div class="dim-body">
+        <div class="phase-tabs">
+          <button class="phase-tab f1 active" onclick="showTab(this,'edu','f1')">F1</button>
+          <button class="phase-tab f2" onclick="showTab(this,'edu','f2')">F2</button>
+          <button class="phase-tab f3" onclick="showTab(this,'edu','f3')">F3</button>
+          <button class="phase-tab f4" onclick="showTab(this,'edu','f4')">F4</button>
+        </div>
+        <div class="phase-content" id="edu-f1">
+          <ul>
+            <li>Escuelas usadas como albergues: suspensión total de clases</li>
+            <li>Niños sin acceso a educación (semanas o meses)</li>
+            <li>Trauma infantil agudo: docentes también afectados</li>
+            <li>Pérdida de útiles, libros, uniformes</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="edu-f2" style="display:none">
+          <ul>
+            <li>Clases informales en albergues y espacios improvisados</li>
+            <li>Apoyo psicosocial urgente a niños en crisis</li>
+            <li>Trabajo infantil aumenta cuando familias pierden ingresos</li>
+            <li>Riesgo de abandono escolar temprano</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="edu-f3" style="display:none">
+          <ul>
+            <li>Retorno parcial a clases (aulas dañadas o aún usadas como albergues)</li>
+            <li>Año escolar perdido o comprimido — brecha de aprendizaje profunda</li>
+            <li>Maestros desplazados o emigrados</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="edu-f4" style="display:none">
+          <ul>
+            <li>Generación con rezago educativo estructural</li>
+            <li>Deserción escolar crónica en familias más afectadas</li>
+            <li>Reconstrucción de escuelas: oportunidad de normas sísmicas</li>
+          </ul>
+        </div>
+        <div class="dim-nota">📚 Proyecciones basadas en: UNICEF Education in Emergencies, Nepal 2015, México 2017 <span class="badge projected">proyección</span></div>
+      </div>
+    </div>
+
+    <!-- 10. EMPLEO -->
+    <div class="dim-card" data-phases="f1 f2 f3 f4">
+      <div class="dim-header" onclick="toggleDim(this)">
+        <div class="dim-header-left"><span class="dim-emoji">💼</span><span class="dim-title">Empleo y Medios de Vida</span></div>
+        <span class="dim-toggle">▼</span>
+      </div>
+      <div class="dim-body">
+        <div class="phase-tabs">
+          <button class="phase-tab f1 active" onclick="showTab(this,'emp','f1')">F1</button>
+          <button class="phase-tab f2" onclick="showTab(this,'emp','f2')">F2</button>
+          <button class="phase-tab f3" onclick="showTab(this,'emp','f3')">F3</button>
+          <button class="phase-tab f4" onclick="showTab(this,'emp','f4')">F4</button>
+        </div>
+        <div class="phase-content" id="emp-f1">
+          <ul>
+            <li>Paralización total de actividad económica en zonas afectadas</li>
+            <li>Negocios destruidos; empleos perdidos de inmediato (sector informal dominante en VZ)</li>
+            <li>56% ya en pobreza extrema antes del sismo <span class="badge verified">verificado · OCHA 2026</span></li>
+            <li>Pérdida económica estimada: 1–7% del PIB ($1.1B–$7.8B) <span class="badge verified">verificado · Miyamoto International</span></li>
+          </ul>
+        </div>
+        <div class="phase-content" id="emp-f2" style="display:none">
+          <ul>
+            <li>Programas de Cash for Work (efectivo por trabajo en limpieza/recuperación)</li>
+            <li>Mercados informales de supervivencia emergen rápidamente</li>
+            <li>Remesas de la diáspora: pico histórico esperado en primeras semanas</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="emp-f3" style="display:none">
+          <ul>
+            <li>Activación lenta del sector formal (meses)</li>
+            <li>Pérdida permanente de pequeñas y medianas empresas</li>
+            <li>Alta demanda en construcción vs. parálisis en otros sectores</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="emp-f4" style="display:none">
+          <ul>
+            <li>Recuperación económica: 3-5 años mínimo <span class="badge projected">proyección · World Bank Nepal/Haití</span></li>
+            <li>Remesas de la diáspora como pilar sostenido de ingreso familiar</li>
+            <li>Riesgo: empresas foráneas dominan la reconstrucción sin empleo local</li>
+          </ul>
+        </div>
+        <div class="dim-nota">📚 PIB: Miyamoto International (verificado). Proyecciones: World Bank Post-Disaster Needs Assessment methodology <span class="badge projected">proyección</span></div>
+      </div>
+    </div>
+
+    <!-- 11. GOBERNANZA -->
+    <div class="dim-card" data-phases="f1 f2 f3 f4">
+      <div class="dim-header" onclick="toggleDim(this)">
+        <div class="dim-header-left"><span class="dim-emoji">🏛️</span><span class="dim-title">Gobernanza y Coordinación</span></div>
+        <span class="dim-toggle">▼</span>
+      </div>
+      <div class="dim-body">
+        <div class="phase-tabs">
+          <button class="phase-tab f1 active" onclick="showTab(this,'gob','f1')">F1</button>
+          <button class="phase-tab f2" onclick="showTab(this,'gob','f2')">F2</button>
+          <button class="phase-tab f3" onclick="showTab(this,'gob','f3')">F3</button>
+          <button class="phase-tab f4" onclick="showTab(this,'gob','f4')">F4</button>
+        </div>
+        <div class="phase-content" id="gob-f1">
+          <ul>
+            <li>OCHA activa; $15M CERF disponibles <span class="badge verified">verificado · UN News</span></li>
+            <li>30,000 efectivos gubernamentales desplegados <span class="badge verified">verificado · Al Jazeera</span></li>
+            <li>Sanciones internacionales complican canales bancarios para ONGs</li>
+            <li>Respuesta humanitaria 2026 financiada solo al 17% antes del sismo <span class="badge verified">verificado · OCHA</span></li>
+          </ul>
+        </div>
+        <div class="phase-content" id="gob-f2" style="display:none">
+          <ul>
+            <li>Duplicación de esfuerzos entre actores internacionales sin coordinación</li>
+            <li>Riesgo de politización de la ayuda humanitaria (patrón documentado en VZ)</li>
+            <li>Sin catastro actualizado ni censos confiables — focalización imprecisa</li>
+            <li>Corrupción en distribución de ayuda: riesgo estructural en VZ</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="gob-f3" style="display:none">
+          <ul>
+            <li>Transición de respuesta de emergencia a plan de recuperación</li>
+            <li>Sanciones: obstáculo a financiamiento de largo plazo</li>
+            <li>Donantes internacionales exigen rendición de cuentas</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="gob-f4" style="display:none">
+          <ul>
+            <li>Plan Nacional de Reconstrucción: capacidad institucional en duda</li>
+            <li>Presión de sociedad civil y diáspora por transparencia y resultados</li>
+            <li>Legitimidad gubernamental vinculada al manejo del desastre</li>
+          </ul>
+        </div>
+        <div class="dim-nota">📚 Datos VZ: OCHA, Al Jazeera (verificados). Proyecciones: ALNAP Lessons from Disaster Response Reviews <span class="badge projected">proyección</span></div>
+      </div>
+    </div>
+
+    <!-- 12. DIASPORA -->
+    <div class="dim-card" data-phases="f1 f2 f3 f4">
+      <div class="dim-header" onclick="toggleDim(this)">
+        <div class="dim-header-left"><span class="dim-emoji">✈️</span><span class="dim-title">Diáspora y Remesas</span></div>
+        <span class="dim-toggle">▼</span>
+      </div>
+      <div class="dim-body">
+        <div class="phase-tabs">
+          <button class="phase-tab f1 active" onclick="showTab(this,'dia','f1')">F1</button>
+          <button class="phase-tab f2" onclick="showTab(this,'dia','f2')">F2</button>
+          <button class="phase-tab f3" onclick="showTab(this,'dia','f3')">F3</button>
+          <button class="phase-tab f4" onclick="showTab(this,'dia','f4')">F4</button>
+        </div>
+        <div class="phase-content" id="dia-f1">
+          <ul>
+            <li>8M+ venezolanos en el exterior movilizados emocionalmente</li>
+            <li>Barreras bancarias para enviar dinero a Venezuela (sanciones)</li>
+            <li>Canales informales: Zelle, transferencias P2P, cripto</li>
+            <li>Grupos como FundaBondad activados — redes de coordinación en WhatsApp/Telegram</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="dia-f2" style="display:none">
+          <ul>
+            <li>Remesas de emergencia: pico histórico esperado en primeras semanas</li>
+            <li>Compra y envío de medicamentos y alimentos específicos</li>
+            <li>Organización de colectas en comunidades venezolanas del exterior</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="dia-f3" style="display:none">
+          <ul>
+            <li>Fatiga del donante en la diáspora (mes 2-3): la motivación declina</li>
+            <li>Diáspora como puente con organizaciones internacionales</li>
+            <li>Voluntarios técnicos (ingenieros, médicos) en retorno temporal</li>
+          </ul>
+        </div>
+        <div class="phase-content" id="dia-f4" style="display:none">
+          <ul>
+            <li>Remesas sostenidas como pilar de ingreso familiar</li>
+            <li>Organizaciones de diáspora como FundaBondad institucionalizándose</li>
+            <li>Emigración adicional de afectados hacia países donde ya hay venezolanos</li>
+          </ul>
+        </div>
+        <div class="dim-nota">📚 8M+ en exterior: R4V/IOM (verificado). Remesas como pilar: BID "The Role of Remittances in Disaster Recovery" <span class="badge projected">proyección</span></div>
+      </div>
+    </div>
+
+  </div><!-- /dims-grid -->
+</section>
+
+<!-- ACCIONES FUNDABONDAD -->
+<section id="acciones" style="background:linear-gradient(135deg,#F0F8FF,#E8F5F0); max-width:none; padding:56px 20px;">
+<div style="max-width:1100px;margin:0 auto;">
+  <div class="section-divider"></div>
+  <h2 class="section-title">⚑ Oportunidades de Acción para FundaBondad</h2>
+  <p class="section-subtitle">Áreas donde FundaBondad puede generar impacto real, considerando su capacidad como organización de venezolanos en Panamá orientada al servicio comunitario</p>
+
+  <p style="font-size:0.8rem;color:#27AE60;margin-bottom:12px;display:flex;align-items:center;gap:6px;">
+    <span style="font-size:1rem;">☑</span> <strong>Modo reunión:</strong>&nbsp; <span style="background:#E8F5E9;color:#27AE60;padding:1px 7px;border-radius:10px;font-weight:700;">✓ verde</span> priorizado &nbsp;·&nbsp; <span style="background:#F2F2F2;color:#888;padding:1px 7px;border-radius:10px;font-weight:700;">✕ gris</span> descartado &nbsp;·&nbsp; vacío = pendiente
+  </p>
+
+  <!-- Filtros interactivos -->
+  <div class="filter-bar">
+    <span class="filter-bar-label" style="margin-right:4px;">🔍 Filtrar:</span>
+    <div class="filter-bar-group">
+      <span class="filter-bar-label">Complejidad</span>
+      <button class="filter-pill" data-ft="compl" data-fv="baja" style="background:#E8F5E9;color:#2E7D32;" onclick="toggleFilter(this)">🟢 Baja</button>
+      <button class="filter-pill" data-ft="compl" data-fv="media" style="background:#FFF3E0;color:#E65100;" onclick="toggleFilter(this)">🟡 Media</button>
+      <button class="filter-pill" data-ft="compl" data-fv="alta" style="background:#FDECEA;color:#C62828;" onclick="toggleFilter(this)">🔴 Alta</button>
+    </div>
+    <div class="filter-sep"></div>
+    <div class="filter-bar-group">
+      <span class="filter-bar-label">Impacto</span>
+      <button class="filter-pill" data-ft="impact" data-fv="mucho" style="background:#1B5E20;color:white;" onclick="toggleFilter(this)">⬆⬆ Muy Alto</button>
+      <button class="filter-pill" data-ft="impact" data-fv="alto" style="background:#E8F5E9;color:#1B5E20;" onclick="toggleFilter(this)">⬆ Alto</button>
+      <button class="filter-pill" data-ft="impact" data-fv="medio" style="background:#E3F2FD;color:#1565C0;" onclick="toggleFilter(this)">→ Medio</button>
+    </div>
+    <div class="filter-sep"></div>
+    <div class="filter-bar-group">
+      <span class="filter-bar-label">Costo</span>
+      <button class="filter-pill" data-ft="cost" data-fv="1" style="background:#E8F5E9;color:#2E7D32;" onclick="toggleFilter(this)">$ Bajo</button>
+      <button class="filter-pill" data-ft="cost" data-fv="2" style="background:#FFF3E0;color:#E65100;" onclick="toggleFilter(this)">$$ Moderado</button>
+      <button class="filter-pill" data-ft="cost" data-fv="3" style="background:#FDECEA;color:#C62828;" onclick="toggleFilter(this)">$$$ Alto</button>
+    </div>
+    <button onclick="resetFilters()" style="margin-left:6px;background:var(--navy);color:white;border:none;border-radius:6px;padding:4px 12px;cursor:pointer;font-size:0.71rem;font-weight:700;">↺ Todo</button>
+  </div>
+
+  <div class="action-matrix-wrap">
+  <table class="action-matrix">
+    <thead>
+      <tr>
+        <th style="min-width:270px;">Idea / Acción</th>
+        <th style="width:48px;text-align:center;">Sel.</th>
+        <th style="width:112px;">Complejidad</th>
+        <th style="width:110px;">Impacto</th>
+        <th style="width:68px;text-align:center;">Costo</th>
+        <th style="min-width:170px;">Aliados Clave</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="am-area-header" data-area="a1" style="background:linear-gradient(90deg,rgba(232,50,42,0.11),rgba(232,50,42,0.02));border-left:5px solid #E8322A;">
+        <td colspan="6">🍽️ <strong>Seguridad Alimentaria</strong>&ensp;<span style="font-size:0.72rem;font-weight:400;opacity:0.7;">⬆ Alta · Fases 1-3</span><span class="area-counter" id="cnt-a1">0/3</span></td>
+      </tr>
+      <tr class="am-row even" data-area="a1" data-compl="baja" data-impact="alto" data-cost="2">
+        <td class="am-idea">Recaudar fondos para kits alimentarios vía Cruz Roja o Cáritas Venezuela</td>
+        <td class="am-check"><span class="tri-state" id="a1a" data-state="0" onclick="cycleState(this)" title="Sin marcar → Priorizado ✓ → Descartado ✕"></span></td>
+        <td><span class="am-badge compl-low">🟢 Baja</span></td>
+        <td><span class="am-badge imp-high">⬆ Alto</span></td>
+        <td class="am-cost-cell">$$</td>
+        <td class="am-allies">Cruz Roja Venezolana, Cáritas Venezuela</td>
+      </tr>
+      <tr class="am-row odd" data-area="a1" data-compl="media" data-impact="alto" data-cost="3">
+        <td class="am-idea">Apadrinar familias específicas con remesas mensuales (3-6 meses)</td>
+        <td class="am-check"><span class="tri-state" id="a1b" data-state="0" onclick="cycleState(this)" title="Sin marcar → Priorizado ✓ → Descartado ✕"></span></td>
+        <td><span class="am-badge compl-med">🟡 Media</span></td>
+        <td><span class="am-badge imp-high">⬆ Alto</span></td>
+        <td class="am-cost-cell">$$$</td>
+        <td class="am-allies">Cáritas Venezuela, HIAS Venezuela</td>
+      </tr>
+      <tr class="am-row even" data-area="a1" data-compl="alta" data-impact="mucho" data-cost="1">
+        <td class="am-idea">Coordinar con WFP para focalización y trazabilidad de la ayuda</td>
+        <td class="am-check"><span class="tri-state" id="a1c" data-state="0" onclick="cycleState(this)" title="Sin marcar → Priorizado ✓ → Descartado ✕"></span></td>
+        <td><span class="am-badge compl-high">🔴 Alta</span></td>
+        <td><span class="am-badge imp-very-high">⬆⬆ Muy Alto</span></td>
+        <td class="am-cost-cell">$</td>
+        <td class="am-allies">WFP Venezuela, OCHA</td>
+      </tr>
+      <tr class="am-area-header" data-area="a2" style="background:linear-gradient(90deg,rgba(232,50,42,0.11),rgba(232,50,42,0.02));border-left:5px solid #E8322A;">
+        <td colspan="6">💊 <strong>Salud y Medicamentos</strong>&ensp;<span style="font-size:0.72rem;font-weight:400;opacity:0.7;">⬆ Alta · Fases 1-2</span><span class="area-counter" id="cnt-a2">0/4</span></td>
+      </tr>
+      <tr class="am-row even" data-area="a2" data-compl="media" data-impact="mucho" data-cost="2">
+        <td class="am-idea">Colectar medicamentos específicos: antibióticos, suero, analgésicos</td>
+        <td class="am-check"><span class="tri-state" id="a2a" data-state="0" onclick="cycleState(this)" title="Sin marcar → Priorizado ✓ → Descartado ✕"></span></td>
+        <td><span class="am-badge compl-med">🟡 Media</span></td>
+        <td><span class="am-badge imp-very-high">⬆⬆ Muy Alto</span></td>
+        <td class="am-cost-cell">$$</td>
+        <td class="am-allies">Comunidad farmacéutica venezolana en Panamá</td>
+      </tr>
+      <tr class="am-row odd" data-area="a2" data-compl="baja" data-impact="alto" data-cost="1">
+        <td class="am-idea">Alianza con farmacéuticos venezolanos en Panamá para gestión y control</td>
+        <td class="am-check"><span class="tri-state" id="a2b" data-state="0" onclick="cycleState(this)" title="Sin marcar → Priorizado ✓ → Descartado ✕"></span></td>
+        <td><span class="am-badge compl-low">🟢 Baja</span></td>
+        <td><span class="am-badge imp-high">⬆ Alto</span></td>
+        <td class="am-cost-cell">$</td>
+        <td class="am-allies">Colegio de Farmacéuticos de Venezuela, diáspora</td>
+      </tr>
+      <tr class="am-row even" data-area="a2" data-compl="media" data-impact="alto" data-cost="2">
+        <td class="am-idea">Financiar kits médicos por familia en albergues (insumos básicos)</td>
+        <td class="am-check"><span class="tri-state" id="a2c" data-state="0" onclick="cycleState(this)" title="Sin marcar → Priorizado ✓ → Descartado ✕"></span></td>
+        <td><span class="am-badge compl-med">🟡 Media</span></td>
+        <td><span class="am-badge imp-high">⬆ Alto</span></td>
+        <td class="am-cost-cell">$$</td>
+        <td class="am-allies">Cruz Roja VZ, PAHO/OPS</td>
+      </tr>
+      <tr class="am-row odd" data-area="a2" data-compl="alta" data-impact="mucho" data-cost="3">
+        <td class="am-idea">Apoyar clínicas de campaña con insumos y equipos médicos</td>
+        <td class="am-check"><span class="tri-state" id="a2d" data-state="0" onclick="cycleState(this)" title="Sin marcar → Priorizado ✓ → Descartado ✕"></span></td>
+        <td><span class="am-badge compl-high">🔴 Alta</span></td>
+        <td><span class="am-badge imp-very-high">⬆⬆ Muy Alto</span></td>
+        <td class="am-cost-cell">$$$</td>
+        <td class="am-allies">MSF, PAHO, Min. Salud VZ</td>
+      </tr>
+      <tr class="am-area-header" data-area="a3" style="background:linear-gradient(90deg,rgba(247,148,29,0.11),rgba(247,148,29,0.02));border-left:5px solid #F7941D;">
+        <td colspan="6">🧒 <strong>Niños — Educación y Psicosocial</strong>&ensp;<span style="font-size:0.72rem;font-weight:400;opacity:0.7;">⬆ Alta · Fases 2-3</span><span class="area-counter" id="cnt-a3">0/3</span></td>
+      </tr>
+      <tr class="am-row even" data-area="a3" data-compl="baja" data-impact="alto" data-cost="2">
+        <td class="am-idea">Financiar kits escolares: útiles, uniformes y libros para afectados</td>
+        <td class="am-check"><span class="tri-state" id="a3a" data-state="0" onclick="cycleState(this)" title="Sin marcar → Priorizado ✓ → Descartado ✕"></span></td>
+        <td><span class="am-badge compl-low">🟢 Baja</span></td>
+        <td><span class="am-badge imp-high">⬆ Alto</span></td>
+        <td class="am-cost-cell">$$</td>
+        <td class="am-allies">UNICEF Venezuela, Fe y Alegría Venezuela</td>
+      </tr>
+      <tr class="am-row odd" data-area="a3" data-compl="media" data-impact="alto" data-cost="1">
+        <td class="am-idea">Clases de apoyo y recuperación con maestros voluntarios venezolanos</td>
+        <td class="am-check"><span class="tri-state" id="a3b" data-state="0" onclick="cycleState(this)" title="Sin marcar → Priorizado ✓ → Descartado ✕"></span></td>
+        <td><span class="am-badge compl-med">🟡 Media</span></td>
+        <td><span class="am-badge imp-high">⬆ Alto</span></td>
+        <td class="am-cost-cell">$</td>
+        <td class="am-allies">Fe y Alegría Venezuela, UNICEF Venezuela</td>
+      </tr>
+      <tr class="am-row even" data-area="a3" data-compl="alta" data-impact="mucho" data-cost="2">
+        <td class="am-idea">Atención psicosocial a niños y adolescentes en albergues</td>
+        <td class="am-check"><span class="tri-state" id="a3c" data-state="0" onclick="cycleState(this)" title="Sin marcar → Priorizado ✓ → Descartado ✕"></span></td>
+        <td><span class="am-badge compl-high">🔴 Alta</span></td>
+        <td><span class="am-badge imp-very-high">⬆⬆ Muy Alto</span></td>
+        <td class="am-cost-cell">$$</td>
+        <td class="am-allies">UNICEF Venezuela, HIAS Venezuela</td>
+      </tr>
+      <tr class="am-area-header" data-area="a4" style="background:linear-gradient(90deg,rgba(247,148,29,0.11),rgba(247,148,29,0.02));border-left:5px solid #F7941D;">
+        <td colspan="6">🤝 <strong>Acompañamiento Psicosocial</strong>&ensp;<span style="font-size:0.72rem;font-weight:400;opacity:0.7;">⬆ Alta · Fases 2-4</span><span class="area-counter" id="cnt-a4">0/3</span></td>
+      </tr>
+      <tr class="am-row even" data-area="a4" data-compl="media" data-impact="alto" data-cost="1">
+        <td class="am-idea">Voluntarios con formación en primeros auxilios psicológicos (PAP)</td>
+        <td class="am-check"><span class="tri-state" id="a4a" data-state="0" onclick="cycleState(this)" title="Sin marcar → Priorizado ✓ → Descartado ✕"></span></td>
+        <td><span class="am-badge compl-med">🟡 Media</span></td>
+        <td><span class="am-badge imp-high">⬆ Alto</span></td>
+        <td class="am-cost-cell">$</td>
+        <td class="am-allies">Psicólogos venezolanos en Panamá</td>
+      </tr>
+      <tr class="am-row odd" data-area="a4" data-compl="baja" data-impact="alto" data-cost="1">
+        <td class="am-idea">Atención virtual a familias en albergues vía videollamada grupal</td>
+        <td class="am-check"><span class="tri-state" id="a4b" data-state="0" onclick="cycleState(this)" title="Sin marcar → Priorizado ✓ → Descartado ✕"></span></td>
+        <td><span class="am-badge compl-low">🟢 Baja</span></td>
+        <td><span class="am-badge imp-high">⬆ Alto</span></td>
+        <td class="am-cost-cell">$</td>
+        <td class="am-allies">Voluntarios propios, plataformas</td>
+      </tr>
+      <tr class="am-row even" data-area="a4" data-compl="media" data-impact="alto" data-cost="1">
+        <td class="am-idea">Grupos de apoyo para adultos mayores solos en zonas afectadas</td>
+        <td class="am-check"><span class="tri-state" id="a4c" data-state="0" onclick="cycleState(this)" title="Sin marcar → Priorizado ✓ → Descartado ✕"></span></td>
+        <td><span class="am-badge compl-med">🟡 Media</span></td>
+        <td><span class="am-badge imp-high">⬆ Alto</span></td>
+        <td class="am-cost-cell">$</td>
+        <td class="am-allies">OPS/PAHO, voluntarios</td>
+      </tr>
+      <tr class="am-area-header" data-area="a5" style="background:linear-gradient(90deg,rgba(43,108,196,0.11),rgba(43,108,196,0.02));border-left:5px solid #2B6CC4;">
+        <td colspan="6">💧 <strong>Agua y Saneamiento (WASH)</strong>&ensp;<span style="font-size:0.72rem;font-weight:400;opacity:0.7;">● Media · Fases 1-2</span><span class="area-counter" id="cnt-a5">0/3</span></td>
+      </tr>
+      <tr class="am-row even" data-area="a5" data-compl="media" data-impact="mucho" data-cost="2">
+        <td class="am-idea">Financiar purificadores de agua portátiles para comunidades sin acceso</td>
+        <td class="am-check"><span class="tri-state" id="a5a" data-state="0" onclick="cycleState(this)" title="Sin marcar → Priorizado ✓ → Descartado ✕"></span></td>
+        <td><span class="am-badge compl-med">🟡 Media</span></td>
+        <td><span class="am-badge imp-very-high">⬆⬆ Muy Alto</span></td>
+        <td class="am-cost-cell">$$</td>
+        <td class="am-allies">WASH Cluster OCHA, UNICEF</td>
+      </tr>
+      <tr class="am-row odd" data-area="a5" data-compl="baja" data-impact="alto" data-cost="1">
+        <td class="am-idea">Distribuir kits de cloro y pastillas potabilizadoras</td>
+        <td class="am-check"><span class="tri-state" id="a5b" data-state="0" onclick="cycleState(this)" title="Sin marcar → Priorizado ✓ → Descartado ✕"></span></td>
+        <td><span class="am-badge compl-low">🟢 Baja</span></td>
+        <td><span class="am-badge imp-high">⬆ Alto</span></td>
+        <td class="am-cost-cell">$</td>
+        <td class="am-allies">Cruz Roja VZ, UNICEF</td>
+      </tr>
+      <tr class="am-row even" data-area="a5" data-compl="alta" data-impact="alto" data-cost="1">
+        <td class="am-idea">Coordinar con WASH Cluster de OCHA para focalización geográfica</td>
+        <td class="am-check"><span class="tri-state" id="a5c" data-state="0" onclick="cycleState(this)" title="Sin marcar → Priorizado ✓ → Descartado ✕"></span></td>
+        <td><span class="am-badge compl-high">🔴 Alta</span></td>
+        <td><span class="am-badge imp-high">⬆ Alto</span></td>
+        <td class="am-cost-cell">$</td>
+        <td class="am-allies">OCHA Venezuela</td>
+      </tr>
+      <tr class="am-area-header" data-area="a6" style="background:linear-gradient(90deg,rgba(43,108,196,0.11),rgba(43,108,196,0.02));border-left:5px solid #2B6CC4;">
+        <td colspan="6">🏠 <strong>Kits de Albergue y Enseres</strong>&ensp;<span style="font-size:0.72rem;font-weight:400;opacity:0.7;">● Media · Fases 1-2</span><span class="area-counter" id="cnt-a6">0/3</span></td>
+      </tr>
+      <tr class="am-row even" data-area="a6" data-compl="baja" data-impact="alto" data-cost="2">
+        <td class="am-idea">Proveer ropa de abrigo y colchonetas a familias desplazadas</td>
+        <td class="am-check"><span class="tri-state" id="a6a" data-state="0" onclick="cycleState(this)" title="Sin marcar → Priorizado ✓ → Descartado ✕"></span></td>
+        <td><span class="am-badge compl-low">🟢 Baja</span></td>
+        <td><span class="am-badge imp-high">⬆ Alto</span></td>
+        <td class="am-cost-cell">$$</td>
+        <td class="am-allies">IFRC, Cruz Roja Venezolana</td>
+      </tr>
+      <tr class="am-row odd" data-area="a6" data-compl="baja" data-impact="alto" data-cost="1">
+        <td class="am-idea">Distribuir kits de higiene: jabón, cepillo, toallas sanitarias</td>
+        <td class="am-check"><span class="tri-state" id="a6b" data-state="0" onclick="cycleState(this)" title="Sin marcar → Priorizado ✓ → Descartado ✕"></span></td>
+        <td><span class="am-badge compl-low">🟢 Baja</span></td>
+        <td><span class="am-badge imp-high">⬆ Alto</span></td>
+        <td class="am-cost-cell">$</td>
+        <td class="am-allies">UNFPA, Cruz Roja</td>
+      </tr>
+      <tr class="am-row even" data-area="a6" data-compl="baja" data-impact="alto" data-cost="1">
+        <td class="am-idea">Canalizar distribución a través de IFRC o Cruz Roja Venezolana</td>
+        <td class="am-check"><span class="tri-state" id="a6c" data-state="0" onclick="cycleState(this)" title="Sin marcar → Priorizado ✓ → Descartado ✕"></span></td>
+        <td><span class="am-badge compl-low">🟢 Baja</span></td>
+        <td><span class="am-badge imp-high">⬆ Alto</span></td>
+        <td class="am-cost-cell">$</td>
+        <td class="am-allies">IFRC — red logística nacional</td>
+      </tr>
+      <tr class="am-area-header" data-area="a7" style="background:linear-gradient(90deg,rgba(141,198,63,0.11),rgba(141,198,63,0.02));border-left:5px solid #8DC63F;">
+        <td colspan="6">💼 <strong>Medios de Vida y Recuperación</strong>&ensp;<span style="font-size:0.72rem;font-weight:400;opacity:0.7;">→ Largo Plazo · Fase 4 (m. 6-12)</span><span class="area-counter" id="cnt-a7">0/3</span></td>
+      </tr>
+      <tr class="am-row even" data-area="a7" data-compl="alta" data-impact="mucho" data-cost="3">
+        <td class="am-idea">Fondo semilla para microemprendimientos en fase de recuperación</td>
+        <td class="am-check"><span class="tri-state" id="a7a" data-state="0" onclick="cycleState(this)" title="Sin marcar → Priorizado ✓ → Descartado ✕"></span></td>
+        <td><span class="am-badge compl-high">🔴 Alta</span></td>
+        <td><span class="am-badge imp-very-high">⬆⬆ Muy Alto</span></td>
+        <td class="am-cost-cell">$$$</td>
+        <td class="am-allies">OIT / PNUD Venezuela</td>
+      </tr>
+      <tr class="am-row odd" data-area="a7" data-compl="media" data-impact="alto" data-cost="1">
+        <td class="am-idea">Programa de mentoring desde la diáspora venezolana profesional</td>
+        <td class="am-check"><span class="tri-state" id="a7b" data-state="0" onclick="cycleState(this)" title="Sin marcar → Priorizado ✓ → Descartado ✕"></span></td>
+        <td><span class="am-badge compl-med">🟡 Media</span></td>
+        <td><span class="am-badge imp-high">⬆ Alto</span></td>
+        <td class="am-cost-cell">$</td>
+        <td class="am-allies">Voluntarios propios, red de profesionales venezolanos</td>
+      </tr>
+      <tr class="am-row even" data-area="a7" data-compl="alta" data-impact="alto" data-cost="2">
+        <td class="am-idea">Capacitaciones en oficios técnicos para jóvenes en zonas afectadas</td>
+        <td class="am-check"><span class="tri-state" id="a7c" data-state="0" onclick="cycleState(this)" title="Sin marcar → Priorizado ✓ → Descartado ✕"></span></td>
+        <td><span class="am-badge compl-high">🔴 Alta</span></td>
+        <td><span class="am-badge imp-high">⬆ Alto</span></td>
+        <td class="am-cost-cell">$$</td>
+        <td class="am-allies">OIT, Fe y Alegría Venezuela</td>
+      </tr>
+      <tr class="am-area-header" data-area="a8" style="background:linear-gradient(90deg,rgba(41,182,214,0.11),rgba(41,182,214,0.02));border-left:5px solid #29B6D6;">
+        <td colspan="6">📢 <strong>Incidencia y Visibilización</strong>&ensp;<span style="font-size:0.72rem;font-weight:400;opacity:0.7;">⬆ Alta · Todas las fases</span><span class="area-counter" id="cnt-a8">0/4</span></td>
+      </tr>
+      <tr class="am-row even" data-area="a8" data-compl="baja" data-impact="alto" data-cost="1">
+        <td class="am-idea">Campaña activa en redes sociales: Instagram, LinkedIn, WhatsApp</td>
+        <td class="am-check"><span class="tri-state" id="a8a" data-state="0" onclick="cycleState(this)" title="Sin marcar → Priorizado ✓ → Descartado ✕"></span></td>
+        <td><span class="am-badge compl-low">🟢 Baja</span></td>
+        <td><span class="am-badge imp-high">⬆ Alto</span></td>
+        <td class="am-cost-cell">$</td>
+        <td class="am-allies">Equipo propio, diseñadores voluntarios</td>
+      </tr>
+      <tr class="am-row odd" data-area="a8" data-compl="media" data-impact="alto" data-cost="1">
+        <td class="am-idea">Comunicación dirigida a medios panameños y venezolanos en el exterior</td>
+        <td class="am-check"><span class="tri-state" id="a8b" data-state="0" onclick="cycleState(this)" title="Sin marcar → Priorizado ✓ → Descartado ✕"></span></td>
+        <td><span class="am-badge compl-med">🟡 Media</span></td>
+        <td><span class="am-badge imp-high">⬆ Alto</span></td>
+        <td class="am-cost-cell">$</td>
+        <td class="am-allies">Periodistas de la diáspora</td>
+      </tr>
+      <tr class="am-row even" data-area="a8" data-compl="alta" data-impact="medio" data-cost="1">
+        <td class="am-idea">Presión y visibilidad ante organismos internacionales (OEA, ACNUR, ONU)</td>
+        <td class="am-check"><span class="tri-state" id="a8c" data-state="0" onclick="cycleState(this)" title="Sin marcar → Priorizado ✓ → Descartado ✕"></span></td>
+        <td><span class="am-badge compl-high">🔴 Alta</span></td>
+        <td><span class="am-badge imp-med">→ Medio</span></td>
+        <td class="am-cost-cell">$</td>
+        <td class="am-allies">OEA, ACNUR, OCHA, embajadas</td>
+      </tr>
+      <tr class="am-row odd" data-area="a8" data-compl="media" data-impact="alto" data-cost="1">
+        <td class="am-idea">Construir red de contactos con otras organizaciones de la diáspora venezolana</td>
+        <td class="am-check"><span class="tri-state" id="a8d" data-state="0" onclick="cycleState(this)" title="Sin marcar → Priorizado ✓ → Descartado ✕"></span></td>
+        <td><span class="am-badge compl-med">🟡 Media</span></td>
+        <td><span class="am-badge imp-high">⬆ Alto</span></td>
+        <td class="am-cost-cell">$</td>
+        <td class="am-allies">Coalición por Venezuela, fundaciones de la diáspora</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3 style="margin-top:40px;margin-bottom:20px;color:var(--navy);font-size:1.1rem;">🧭 Principios Orientadores</h3>
+  <div class="principles-list">
+    <div class="principle"><span class="principle-icon">🎯</span><div class="principle-text"><h5>Un kit real vale más que mil promesas</h5><p>Sé concreto: define qué, cuánto, para quién y cuándo. Cuanto más específica es la acción, mayor es el impacto y la confianza de quienes apoyan.</p></div></div>
+    <div class="principle"><span class="principle-icon">🤝</span><div class="principle-text"><h5>Súmate a quien ya está en terreno</h5><p>Cruz Roja, Cáritas, HIAS y otras organizaciones ya tienen acceso y legitimidad en Venezuela. Nuestra fortaleza está en potenciar su trabajo, no en duplicarlo.</p></div></div>
+    <div class="principle"><span class="principle-icon">🔍</span><div class="principle-text"><h5>Cada centavo con nombre, destino y resultado</h5><p>Informamos de forma clara qué se recaudó, cómo se usó y qué se logró. La transparencia total es nuestra mejor carta de presentación.</p></div></div>
+    <div class="principle"><span class="principle-icon">👁️</span><div class="principle-text"><h5>Primero los que nadie más ve</h5><p>Niños solos, adultos mayores sin familia, mujeres en albergues: quienes reciben menos atención institucional son nuestra prioridad. Ahí es donde hacemos la diferencia.</p></div></div>
+    <div class="principle"><span class="principle-icon">🕰️</span><div class="principle-text"><h5>Piensa en meses, no solo en días</h5><p>La urgencia dura semanas, pero la recuperación dura años. Cada acción que tomamos hoy debe tener sentido también dentro de seis meses.</p></div></div>
+    <div class="principle"><span class="principle-icon">🌱</span><div class="principle-text"><h5>Ayudamos como iguales, no como salvadores</h5><p>Somos venezolanos apoyando a venezolanos. Llegamos con respeto, sin paternalismos. La dignidad de quien recibe ayuda es tan importante como la ayuda misma.</p></div></div>
+    <div class="principle"><span class="principle-icon">📊</span><div class="principle-text"><h5>Si no lo mides, no sabes si funcionó</h5><p>Antes de actuar, define cómo sabrás que tuvo efecto. Buena intención sin evidencia no es suficiente: el resultado debe ser visible y demostrable.</p></div></div>
+    <div class="principle"><span class="principle-icon">🔗</span><div class="principle-text"><h5>Somos contactos y talento, no solo dinero</h5><p>La comunidad venezolana en Panamá tiene conocimiento, redes profesionales y capacidad técnica. Activar eso multiplica el impacto mucho más allá de lo que cualquier fondo puede lograr solo.</p></div></div>
+  </div>
+
+  <h3 style="margin-top:40px;margin-bottom:6px;color:var(--navy);font-size:1.2rem;font-weight:700;">🗓️ Hoja de Ruta — Reunión del Miércoles 1 de Julio</h3>
+  <p style="color:var(--gray);font-size:0.85rem;margin-bottom:24px;">Preparación previa + agenda + compromisos a tomar en la reunión. Cada bloque indica el esfuerzo requerido y si es acción previa o decisión de la reunión.</p>
+
+  <!-- Timeline visual: Lun 29 → Mar 30 → Mié 1 Jul REUNIÓN -->
+  <div style="display:flex;align-items:center;gap:0;margin-bottom:32px;overflow-x:auto;padding-bottom:8px;">
+    <div style="text-align:center;min-width:100px;">
+      <div style="width:36px;height:36px;background:#29B6D6;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.85rem;">Lun</div>
+      <div style="font-size:0.7rem;color:#555;font-weight:700;">Lun 29 Jun</div>
+      <div style="font-size:0.68rem;color:#999;">Consolidar info</div>
+    </div>
+    <div style="flex:1;height:3px;background:linear-gradient(90deg,#29B6D6,#8DC63F);min-width:40px;"></div>
+    <div style="text-align:center;min-width:100px;">
+      <div style="width:36px;height:36px;background:#8DC63F;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.85rem;">Mar</div>
+      <div style="font-size:0.7rem;color:#555;font-weight:700;">Mar 30 Jun</div>
+      <div style="font-size:0.68rem;color:#999;">Invitar y convocar</div>
+    </div>
+    <div style="flex:1;height:3px;background:linear-gradient(90deg,#8DC63F,#E8322A);min-width:40px;"></div>
+    <div style="text-align:center;min-width:110px;">
+      <div style="width:42px;height:42px;background:#E8322A;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:0.8rem;box-shadow:0 0 0 4px rgba(232,50,42,0.2);">MIÉ</div>
+      <div style="font-size:0.7rem;color:#E8322A;font-weight:700;">1 Jul · REUNIÓN</div>
+      <div style="font-size:0.68rem;color:#999;">Compromisos</div>
+    </div>
+  </div>
+
+  <!-- Action cards grid -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;">
+
+    <!-- Card 1 -->
+    <div style="background:white;border-radius:10px;box-shadow:0 3px 15px rgba(0,0,0,0.08);overflow:hidden;border-top:4px solid #2B6CC4;">
+      <div style="padding:16px 18px 12px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+          <span style="font-size:1.3rem;">🔍</span>
+          <div style="display:flex;gap:5px;">
+            <span style="background:#EBF4FF;color:#2B6CC4;border-radius:4px;padding:2px 7px;font-size:0.65rem;font-weight:700;">PREVIO AL MIÉ</span>
+            <span style="background:#FFF8E1;color:#E65100;border-radius:4px;padding:2px 7px;font-size:0.65rem;font-weight:700;">⏱ 2h</span>
+          </div>
+        </div>
+        <div style="font-size:0.92rem;font-weight:700;color:#1B3566;margin-bottom:6px;">Identificar aliados en terreno</div>
+        <ul style="font-size:0.8rem;color:#555;line-height:1.7;padding-left:16px;margin:0;"><li>Identificar 2–3 organizaciones concretas (Cruz Roja VZ, Cáritas, HIAS u ONG local)</li><li>Verificar presencia activa en La Guaira y Caracas</li><li>Obtener contacto directo de al menos una de ellas</li></ul>
+      </div>
+      <div style="padding:10px 18px;background:#F8FAFF;border-top:1px solid #E8EFF9;">
+        <div style="font-size:0.72rem;color:#888;">📌 Responsable en reunión: <span style="font-weight:700;color:#2B6CC4;">Por definir</span></div>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div style="background:white;border-radius:10px;box-shadow:0 3px 15px rgba(0,0,0,0.08);overflow:hidden;border-top:4px solid #29B6D6;">
+      <div style="padding:16px 18px 12px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+          <span style="font-size:1.3rem;">🎯</span>
+          <div style="display:flex;gap:5px;">
+            <span style="background:#E8F5E9;color:#2E7D32;border-radius:4px;padding:2px 7px;font-size:0.65rem;font-weight:700;">DECIDIR EN REUNIÓN</span>
+            <span style="background:#FFF8E1;color:#E65100;border-radius:4px;padding:2px 7px;font-size:0.65rem;font-weight:700;">⚡ Debate</span>
+          </div>
+        </div>
+        <div style="font-size:0.92rem;font-weight:700;color:#1B3566;margin-bottom:6px;">Definir el foco de la primera acción</div>
+        <ul style="font-size:0.8rem;color:#555;line-height:1.7;padding-left:16px;margin:0;"><li>Evaluar opciones: alimentación, salud/medicamentos, niños/educación</li><li>Elegir <strong>1 foco claro</strong> para la campaña inicial</li><li>Definir área geográfica prioritaria</li></ul>
+      </div>
+      <div style="padding:10px 18px;background:#F0FAFB;border-top:1px solid #E0F2F7;">
+        <div style="font-size:0.72rem;color:#888;">📌 Decisión requerida: <span style="font-weight:700;color:#29B6D6;">Votación en reunión</span></div>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div style="background:white;border-radius:10px;box-shadow:0 3px 15px rgba(0,0,0,0.08);overflow:hidden;border-top:4px solid #8DC63F;">
+      <div style="padding:16px 18px 12px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+          <span style="font-size:1.3rem;">💰</span>
+          <div style="display:flex;gap:5px;">
+            <span style="background:#E8F5E9;color:#2E7D32;border-radius:4px;padding:2px 7px;font-size:0.65rem;font-weight:700;">DECIDIR EN REUNIÓN</span>
+            <span style="background:#FFF8E1;color:#E65100;border-radius:4px;padding:2px 7px;font-size:0.65rem;font-weight:700;">💡 Clave</span>
+          </div>
+        </div>
+        <div style="font-size:0.92rem;font-weight:700;color:#1B3566;margin-bottom:6px;">Meta de recaudación y campaña</div>
+        <ul style="font-size:0.8rem;color:#555;line-height:1.7;padding-left:16px;margin:0;"><li>Fijar meta concreta: $X = Y kits para Z familias</li><li>Definir canal de pago accesible para venezolanos en Panamá</li><li>Acordar mensaje de campaña, imagen y plazo de recaudación</li></ul>
+      </div>
+      <div style="padding:10px 18px;background:#F9FFF0;border-top:1px solid #E8F5D0;">
+        <div style="font-size:0.72rem;color:#888;">📌 Salida esperada: <span style="font-weight:700;color:#8DC63F;">Campaña lista para lanzar</span></div>
+      </div>
+    </div>
+
+    <!-- Card 4 -->
+    <div style="background:white;border-radius:10px;box-shadow:0 3px 15px rgba(0,0,0,0.08);overflow:hidden;border-top:4px solid #F7941D;">
+      <div style="padding:16px 18px 12px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+          <span style="font-size:1.3rem;">👥</span>
+          <div style="display:flex;gap:5px;">
+            <span style="background:#EBF4FF;color:#2B6CC4;border-radius:4px;padding:2px 7px;font-size:0.65rem;font-weight:700;">PREVIO AL MIÉ</span>
+            <span style="background:#FFF8E1;color:#E65100;border-radius:4px;padding:2px 7px;font-size:0.65rem;font-weight:700;">⏱ 30min</span>
+          </div>
+        </div>
+        <div style="font-size:0.92rem;font-weight:700;color:#1B3566;margin-bottom:6px;">Mapear capacidades del equipo</div>
+        <ul style="font-size:0.8rem;color:#555;line-height:1.7;padding-left:16px;margin:0;"><li>¿Quién tiene contactos médicos, logísticos o en Venezuela?</li><li>¿Quién puede manejar redes sociales, recaudación o comunicaciones?</li><li>Registrar roles disponibles para la primera acción</li></ul>
+      </div>
+      <div style="padding:10px 18px;background:#FFF9F0;border-top:1px solid #FEE8C8;">
+        <div style="font-size:0.72rem;color:#888;">📌 Responsable: <span style="font-weight:700;color:#F7941D;">Cada miembro completa previo</span></div>
+      </div>
+    </div>
+
+    <!-- Card 5 -->
+    <div style="background:white;border-radius:10px;box-shadow:0 3px 15px rgba(0,0,0,0.08);overflow:hidden;border-top:4px solid #E8322A;">
+      <div style="padding:16px 18px 12px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+          <span style="font-size:1.3rem;">📣</span>
+          <div style="display:flex;gap:5px;">
+            <span style="background:#E8F5E9;color:#2E7D32;border-radius:4px;padding:2px 7px;font-size:0.65rem;font-weight:700;">DECIDIR EN REUNIÓN</span>
+            <span style="background:#FCE8E8;color:#C62828;border-radius:4px;padding:2px 7px;font-size:0.65rem;font-weight:700;">🔥 Urgente</span>
+          </div>
+        </div>
+        <div style="font-size:0.92rem;font-weight:700;color:#1B3566;margin-bottom:6px;">Comunicación pública de FundaBondad</div>
+        <ul style="font-size:0.8rem;color:#555;line-height:1.7;padding-left:16px;margin:0;"><li>Redactar el mensaje oficial de FundaBondad sobre el terremoto</li><li>Definir tono, canales (Instagram, WhatsApp, LinkedIn) y vocero</li><li>Publicar esta semana: la ventana de atención está abierta ahora</li></ul>
+      </div>
+      <div style="padding:10px 18px;background:#FFF5F5;border-top:1px solid #FECDD3;">
+        <div style="font-size:0.72rem;color:#888;">📌 Salida: <span style="font-weight:700;color:#E8322A;">Primer post publicado el jueves</span></div>
+      </div>
+    </div>
+
+    <!-- Compromisos card -->
+    <div style="background:linear-gradient(135deg,#1B3566,#1a4a6e);border-radius:10px;box-shadow:0 3px 15px rgba(0,0,0,0.15);overflow:hidden;color:white;">
+      <div style="padding:16px 18px 12px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+          <span style="font-size:1.3rem;">✍️</span>
+          <span style="font-size:0.92rem;font-weight:700;">Compromisos del Miércoles</span>
+        </div>
+        <div style="font-size:0.8rem;opacity:0.85;line-height:1.6;">
+          Al finalizar la reunión, cada participante debe salir con:<br><br>
+          ☐ <strong>Un aliado a contactar</strong> (nombre + fecha)<br>
+          ☐ <strong>Un rol definido</strong> en la primera acción<br>
+          ☐ <strong>Una meta comprometida</strong> ($, kits, o contactos)<br>
+          ☐ <strong>Fecha del próximo check-in</strong>
+        </div>
+      </div>
+      <div style="padding:10px 18px;background:rgba(0,0,0,0.2);border-top:1px solid rgba(255,255,255,0.1);">
+        <div style="font-size:0.72rem;color:rgba(255,255,255,0.75);">🚀 ¡De esta reunión salen los primeros pasos de algo que va a importar!</div>
+      </div>
+    </div>
+
+  </div><!-- /action cards -->
+</div>
+</section>
+
+<!-- LECCIONES -->
+<section id="lecciones">
+  <div class="section-divider"></div>
+  <h2 class="section-title">🌐 Lecciones de Desastres Comparados</h2>
+  <p class="section-subtitle">Patrones documentados y verificados de desastres de magnitud comparable para enriquecer la planificación de FundaBondad</p>
+
+  <div class="lessons-grid">
+    <div class="lesson-card">
+      <div class="lesson-flag haiti">🇭🇹 Haití 2010 — Lo que NO repetir</div>
+      <div class="lesson-body">
+        <ul>
+          <li>4 años después, <strong>146,000 personas</strong> seguían en campamentos (IOM, 2014) <span class="badge verified">verificado · IOM</span></li>
+          <li>Sin coordinación con capacidades locales → dependencia estructural de la ayuda</li>
+          <li>El cólera fue introducido por tropas de la ONU — gestión WASH deficiente mató a ~10,000 personas adicionales</li>
+          <li>Las organizaciones de la <strong>diáspora haitiana</strong> (EE.UU.) fueron más efectivas que muchas grandes ONGs</li>
+          <li>GBV: 40% de aumento en violencia reportada contra mujeres (UN Women) <span class="badge verified">verificado</span></li>
+        </ul>
+      </div>
+      <div class="lesson-stats">📊 Terremoto Mw 7.0 · ~230,000 fallecidos · 1.5M desplazados inicialmente · $13.3B en daños</div>
+    </div>
+    <div class="lesson-card">
+      <div class="lesson-flag nepal">🇳🇵 Nepal 2015 — Buenas prácticas</div>
+      <div class="lesson-body">
+        <ul>
+          <li>Diáspora nepalesa: clave en remesas y movilización de expertise técnico <span class="badge verified">verificado · World Bank</span></li>
+          <li>Reconstrucción de casas antisísmicas con materiales locales y capacitación comunitaria</li>
+          <li>Autoridad Nacional de Reconstrucción: coordinación centralizada con participación local</li>
+          <li>Escuelas reconstruidas con normas sísmicas — inversión en resiliencia futura</li>
+          <li>~1 millón de personas empujadas hacia pobreza extrema post-terremoto <span class="badge verified">verificado · World Bank</span></li>
+        </ul>
+      </div>
+      <div class="lesson-stats">📊 Terremoto Mw 7.8 · 8,970 fallecidos · 3.5M sin hogar · $7B en daños</div>
+    </div>
+    <div class="lesson-card">
+      <div class="lesson-flag turkey">🇹🇷 Turquía-Siria 2023 — Contexto político similar</div>
+      <div class="lesson-body">
+        <ul>
+          <li>Obstáculos políticos: gobierno sirio bloqueó ayuda a zonas de oposición — análogo al riesgo en Venezuela <span class="badge verified">verificado · Human Rights Watch</span></li>
+          <li>Diáspora siria en Europa: puente crítico de recursos a zonas de difícil acceso</li>
+          <li>Turquía: 400,000+ aún en albergues temporales a finales de 2025 <span class="badge verified">verificado · Red Cross UK</span></li>
+          <li>Especulación inmobiliaria post-desastre desplazó a los más pobres</li>
+        </ul>
+      </div>
+      <div class="lesson-stats">📊 Terremoto Mw 7.8 · ~56,000 fallecidos · 5.9M desplazados · 230,000 edificios dañados</div>
+    </div>
+    <div class="lesson-card">
+      <div class="lesson-flag mexico">🇲🇽 México 1985 — El poder de la sociedad civil</div>
+      <div class="lesson-body">
+        <ul>
+          <li>Catalizó el nacimiento de la <strong>sociedad civil organizada</strong> en México — antes prácticamente inexistente como actor político</li>
+          <li>Brigadas voluntarias de ciudadanos salvaron más vidas que la respuesta gubernamental inicial</li>
+          <li>La diáspora venezolana en Panamá puede ser el equivalente de esas brigadas ciudadanas para 2026</li>
+          <li>Lección: la crisis de gobernanza puede ser una oportunidad para la sociedad civil</li>
+        </ul>
+      </div>
+      <div class="lesson-stats">📊 Terremoto Mw 8.1 · ~10,000 fallecidos · 250,000 sin hogar · Ciudad de México como epicentro social</div>
+    </div>
+  </div>
+</section>
+
+<!-- FUENTES -->
+<div class="sources-section" id="fuentes">
+  <div class="sources-inner">
+    <div class="section-divider" style="background:#F39C12;"></div>
+    <h2 style="color:white;font-size:1.6rem;font-weight:700;margin-bottom:8px;">📖 Fuentes y Metodología</h2>
+    <p style="color:rgba(255,255,255,0.7);font-size:0.9rem;margin-bottom:0;">Solo incluimos datos que pudimos verificar con fuentes primarias identificadas. Los datos proyectados se basan en literatura humanitaria documentada y casos comparados, siempre identificados como tales.</p>
+
+    <div class="sources-grid">
+      <div class="source-group">
+        <h4>🌐 Noticias — Venezuela 2026 (Datos Verificados)</h4>
+        <ul>
+          <li><a href="https://www.unocha.org/publications/report/venezuela-bolivarian-republic/earthquakes-venezuela-situation-report-no-4-27-june-2026-time-300-pm" target="_blank">OCHA — Situation Report No.4 (27 jun 2026) ★ Fuente primaria</a></li>
+          <li><a href="https://news.un.org/en/story/2026/06/1167825" target="_blank">UN News — Muerte supera 1,400; equipos internacionales (28 jun 2026)</a></li>
+          <li><a href="https://www.paho.org/en/news/25-6-2026-paho-mobilizes-emergency-health-response-following-earthquakes-venezuela" target="_blank">PAHO/OPS — Respuesta de salud de emergencia movilizada (25 jun 2026)</a></li>
+          <li><a href="https://www.unicef.org/press-releases/unicef-680000-children-estimated-be-need-humanitarian-assistance-after-venezuela" target="_blank">UNICEF — 680,000 niños necesitan ayuda (27 jun 2026)</a></li>
+          <li><a href="https://www.state.gov/responding-to-venezuela-earthquakes" target="_blank">U.S. State Department — Respuesta a terremotos Venezuela</a></li>
+          <li><a href="https://civil-protection-humanitarian-aid.ec.europa.eu/news-stories/news/eu-deploys-emergency-assistance-venezuela-following-earthquakes-2026-06-26_en" target="_blank">EU ECHO — Asistencia de emergencia UE a Venezuela (26 jun 2026)</a></li>
+          <li><a href="https://www.cnn.com/2026/06/28/world/live-news/venezuela-earthquake-hnk" target="_blank">CNN — Sobrevivientes hallados, 28 jun 2026</a></li>
+          <li><a href="https://www.aljazeera.com/news/2026/6/26/which-countries-have-pledged-aid-to-venezuela-after-powerful-earthquakes" target="_blank">Al Jazeera — Países con ayuda comprometida (26 jun 2026)</a></li>
+          <li><a href="https://www.npr.org/2026/06/26/nx-s1-5870652/venezuela-earthquake-usaid-u-s-aid" target="_blank">NPR — EE.UU. compromete $150M (26 jun 2026)</a></li>
+        </ul>
+      </div>
+      <div class="source-group">
+        <h4>🔬 Datos Científicos y Técnicos</h4>
+        <ul>
+          <li><a href="https://earthquake.usgs.gov/earthquakes/eventpage/us6000t7zp" target="_blank">USGS — Evento Mw 7.5 (us6000t7zp)</a></li>
+          <li><a href="https://earthquake.usgs.gov/earthquakes/eventpage/us6000t7zc" target="_blank">USGS — Evento Mw 7.2 (us6000t7zc)</a></li>
+          <li><a href="https://miyamotointernational.com/venezuela-earthquake-update-june-2026/" target="_blank">Miyamoto International — Pérdida económica 1-7% PIB</a></li>
+          <li><a href="https://www.worldvision.org/disaster-relief-news-stories/venezuela-earthquake-facts" target="_blank">World Vision — Facts & FAQs Venezuela 2026</a></li>
+        </ul>
+      </div>
+      <div class="source-group">
+        <h4>📊 Crisis Humanitaria Preexistente en Venezuela</h4>
+        <ul>
+          <li><a href="https://humanitarianaction.info/document/global-humanitarian-overview-2026/article/venezuela-4" target="_blank">OCHA — Global Humanitarian Overview 2026 Venezuela (7.9M en necesidad)</a></li>
+          <li><a href="https://www.unicef.org/media/177156/file/2026-HAC-Venezuela.pdf" target="_blank">UNICEF — Humanitarian Action for Children Venezuela 2026 (40% inseg. alimentaria)</a></li>
+          <li><a href="https://cdn.sida.se/app/uploads/2025/10/27162956/Venezuela-HCA-2025.pdf" target="_blank">SIDA — Venezuela Humanitarian Crisis Analysis 2025</a></li>
+          <li><a href="https://www.unocha.org/venezuela" target="_blank">OCHA Venezuela — 62% sin agua, 70% sin acceso a salud</a></li>
+        </ul>
+      </div>
+      <div class="source-group">
+        <h4>🌍 Desastres Comparados (Base de Proyecciones)</h4>
+        <ul>
+          <li><a href="https://www.iom.int/news/four-years-after-devastating-2010-quake-146000-haitians-remain-camps" target="_blank">IOM — Haití: 146,000 en campamentos 4 años después</a></li>
+          <li><a href="https://www.worldbank.org/en/country/nepal/brief/post-earthquake-reconstruction-in-nepal" target="_blank">World Bank — Nepal Recovery: $7B daños, 1M en pobreza</a></li>
+          <li><a href="https://www.unocha.org/publications/report/turkey/turkey-earthquake-flash-update-no-5-12-february-2023" target="_blank">OCHA — Turquía-Siria 2023: Flash Update, 56,000+ muertos confirmados</a></li>
+          <li><a href="https://www.redcross.org.uk/stories/disasters-and-emergencies/world/turkey-syria-earthquake" target="_blank">Red Cross UK — Turquía: 400,000 aún en albergues (2025)</a></li>
+        </ul>
+      </div>
+      <div class="source-group">
+        <h4>👩 Violencia de Género y Grupos Vulnerables</h4>
+        <ul>
+          <li><a href="https://blogs.worldbank.org/en/latinamerica/women-girls-gender-based-violence-aftermath-disasters-haiti" target="_blank">World Bank — GBV +40% post-terremoto Haití (mujeres y niñas)</a></li>
+          <li><a href="https://lac.unwomen.org/en/stories/noticia/2022/08/un-ano-despues-del-terremoto-las-mujeres-de-haiti-siguen-atravesando-serias-dificultades" target="_blank">UN Women — Un año después, mujeres en Haití</a></li>
+          <li><a href="https://humanitarianaction.info/article/pervasive-and-damaging-effects-gender-based-violence-humanitarian-emergencies" target="_blank">Humanitarian Action — GBV en emergencias humanitarias</a></li>
+        </ul>
+      </div>
+      <div class="source-group">
+        <h4>📋 Literatura Humanitaria (Marco de Proyecciones)</h4>
+        <ul>
+          <li>Sphere Handbook 2018 — Estándares mínimos humanitarios</li>
+          <li>PAHO/OPS — "Manejo de Cadáveres en Desastres"</li>
+          <li>ALNAP — "Lessons from Disaster Response Reviews"</li>
+          <li>UNDP — "Infrastructure Recovery Framework"</li>
+          <li>INSARAG — Search and Rescue Standards</li>
+          <li>BID — "The Role of Remittances in Disaster Recovery"</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="methodology-box">
+      <h4>🔬 Nota de Metodología y Credibilidad</h4>
+      Este documento distingue dos tipos de información: (1) <strong>Datos verificados</strong> — hechos concretos obtenidos de fuentes primarias identificadas (noticias de primer nivel, organismos ONU, USGS), marcados con <span class="badge verified" style="background:#D4EDDA;color:#155724;border:1px solid #C3E6CB;">VERIFICADO</span>; y (2) <strong>Proyecciones</strong> — análisis basado en patrones documentados de desastres comparables de similar magnitud y contexto de fragilidad, marcados con <span class="badge projected" style="background:#CCE5FF;color:#004085;border:1px solid #B8DAFF;">PROYECCIÓN</span>. Las proyecciones NO son inventadas: se derivan de literatura humanitaria peer-reviewed, reportes del Banco Mundial, ONU y estudios de campo documentados, pero deben entenderse como probabilidades informadas, no certezas. Ningún dato fue inventado. Lo que no pudimos verificar no está en este documento, o está marcado como "a confirmar". <strong>Última actualización: 28 de junio de 2026.</strong>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>⚑ FundaBondad — Venezolanos en Panamá comprometidos con Venezuela | Documento vivo — actualizar diariamente</p>
+  <p style="margin-top:6px;">Para reportar errores o agregar información: <strong>FundaBondad</strong> | Creado: Junio 2026</p>
+</footer>
+
+<script>
+// Progress bar
+window.addEventListener('scroll', () => {
+  const s = document.documentElement;
+  const pct = (s.scrollTop / (s.scrollHeight - s.clientHeight)) * 100;
+  document.getElementById('progress').style.width = pct + '%';
+});
+
+// Toggle dimension card
+function toggleDim(header) {
+  const card = header.parentElement;
+  card.classList.toggle('open');
+}
+
+// Show tab content
+function showTab(btn, prefix, phase) {
+  const body = btn.closest('.dim-body');
+  body.querySelectorAll('.phase-tab').forEach(t => t.classList.remove('active'));
+  body.querySelectorAll('.phase-content').forEach(c => c.style.display = 'none');
+  btn.classList.add('active');
+  const el = document.getElementById(prefix + '-' + phase);
+  if (el) el.style.display = 'block';
+}
+
+// Filter dimensions by phase
+function filterDims(phase, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const targetPhase = (phase === 'all') ? 'f1' : phase;
+  document.querySelectorAll('.dim-card').forEach(card => {
+    card.style.display = ''; // siempre visible
+    const body = card.querySelector('.dim-body');
+    if (!body) return;
+    // Desactivar todos los tabs y contenidos
+    body.querySelectorAll('.phase-tab').forEach(t => t.classList.remove('active'));
+    body.querySelectorAll('.phase-content').forEach(pc => pc.style.display = 'none');
+    // Activar tab de la fase seleccionada
+    const targetTab = body.querySelector('.phase-tab.' + targetPhase);
+    if (targetTab) targetTab.classList.add('active');
+    // Mostrar contenido de la fase seleccionada
+    const firstContent = body.querySelector('.phase-content');
+    if (firstContent) {
+      const prefix = firstContent.id.split('-')[0];
+      const el = document.getElementById(prefix + '-' + targetPhase);
+      if (el) el.style.display = '';
+    }
+  });
+}
+
+// Smooth scroll nav
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+// Open first card by default
+document.querySelectorAll('.dim-card').forEach(card => card.classList.add('open'));
+
+
+// ── TRI-STATE + FILTERS ──────────────────────────────────────────────────────
+function cycleState(el) {
+  const row = el.closest('tr.am-row');
+  const cur = parseInt(el.dataset.state || '0');
+  const nxt = (cur + 1) % 3;
+  el.dataset.state = nxt;
+  if (row) {
+    row.classList.remove('state-positive', 'state-negative');
+    if (nxt === 1) row.classList.add('state-positive');
+    if (nxt === 2) row.classList.add('state-negative');
+  }
+  saveTri(); updateCounters(); updateSummary();
+}
+
+function saveTri() {
+  const s = {};
+  document.querySelectorAll('.tri-state[id]').forEach(ts => {
+    if (ts.dataset.state !== '0') s[ts.id] = ts.dataset.state;
+  });
+  try { localStorage.setItem('fb_tri', JSON.stringify(s)); } catch(e) {}
+}
+
+function loadTri() {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem('fb_tri') || '{}'); } catch(e) {}
+  Object.entries(s).forEach(([id, st]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.dataset.state = st;
+    const row = el.closest('tr.am-row');
+    if (row) {
+      row.classList.remove('state-positive','state-negative');
+      if (st === '1') row.classList.add('state-positive');
+      if (st === '2') row.classList.add('state-negative');
+    }
+  });
+}
+
+function updateCounters() {
+  document.querySelectorAll('.am-area-header[data-area]').forEach(h => {
+    const area = h.dataset.area;
+    const rows = [...document.querySelectorAll('.am-row[data-area="' + area + '"]')];
+    const total = rows.length;
+    const pos = rows.filter(r => r.querySelector('.tri-state[data-state="1"]')).length;
+    const neg = rows.filter(r => r.querySelector('.tri-state[data-state="2"]')).length;
+    const cnt = h.querySelector('.area-counter');
+    if (!cnt) return;
+    cnt.innerHTML =
+      '<span class="ac-pos">✓' + pos + '</span>' +
+      '<span class="ac-neg">✕' + neg + '</span>' +
+      '<span class="ac-tot">/' + total + '</span>';
+    cnt.classList.toggle('has-pos', pos > 0);
+    cnt.classList.toggle('has-neg', neg > 0);
+  });
+}
+
+function updateSummary() {
+  const pos = document.querySelectorAll('.tri-state[data-state="1"]').length;
+  const neg = document.querySelectorAll('.tri-state[data-state="2"]').length;
+  const el = document.getElementById('sel-summary');
+  if (!el) return;
+  el.style.display = (pos > 0 || neg > 0) ? 'flex' : 'none';
+  const sc = document.getElementById('sel-count');
+  const dc = document.getElementById('disc-count');
+  if (sc) sc.textContent = pos;
+  if (dc) dc.textContent = neg;
+}
+
+function clearAllChecks() {
+  document.querySelectorAll('.tri-state').forEach(ts => {
+    ts.dataset.state = '0';
+    const row = ts.closest('tr.am-row');
+    if (row) row.classList.remove('state-positive','state-negative');
+  });
+  try { localStorage.removeItem('fb_tri'); } catch(e) {}
+  updateCounters(); updateSummary();
+}
+
+// ── FILTERS ──────────────────────────────────────────────────────────────────
+function toggleFilter(pill) {
+  pill.classList.toggle('active');
+  applyFilters();
+}
+
+function applyFilters() {
+  // Active values per type (only types that have ≥1 active pill)
+  const active = {};
+  document.querySelectorAll('.filter-pill.active').forEach(p => {
+    const t = p.dataset.ft;
+    if (!active[t]) active[t] = new Set();
+    active[t].add(p.dataset.fv);
+  });
+
+  document.querySelectorAll('tr.am-row').forEach(row => {
+    let show = true;
+    for (const [type, vals] of Object.entries(active)) {
+      const rv = row.dataset[type];
+      if (rv && !vals.has(rv)) { show = false; break; }
+    }
+    row.style.display = show ? '' : 'none';
+  });
+
+  // Hide area headers if no visible rows
+  document.querySelectorAll('.am-area-header[data-area]').forEach(h => {
+    const area = h.dataset.area;
+    const any = [...document.querySelectorAll('.am-row[data-area="' + area + '"]')]
+      .some(r => r.style.display !== 'none');
+    h.style.display = any ? '' : 'none';
+  });
+}
+
+function resetFilters() {
+  document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+  applyFilters();
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  loadTri(); updateCounters(); updateSummary();
+});
+
+
+// ── PHASE TIMELINE DETAIL ─────────────────────────────────────────────────
+function showPhase(phase, seg) {
+  const detail = document.getElementById('phase-detail');
+  const panels = detail.querySelectorAll('.pd-inner');
+  const segs   = document.querySelectorAll('.yt-seg');
+  const target = document.getElementById('pd-' + phase);
+  const alreadyOpen = seg.classList.contains('active');
+
+  // Reset all
+  segs.forEach(s => s.classList.remove('active'));
+  panels.forEach(p => p.style.display = 'none');
+
+  if (alreadyOpen) {
+    // Toggle off
+    detail.classList.remove('open');
+  } else {
+    seg.classList.add('active');
+    if (target) target.style.display = 'flex';
+    detail.classList.add('open');
+    // Scroll into view gently
+    setTimeout(() => detail.scrollIntoView({behavior:'smooth', block:'nearest'}), 60);
+  }
+}
+</script>
+</body>
+</html>
